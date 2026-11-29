@@ -8,6 +8,8 @@ Prototipo di movimento con un percorso nella foresta: piattaforme attraversabili
 
 Il Potere delle Radici permette di agganciarsi ai boccioli luminosi e slanciarsi tra le piattaforme. Un totem naturale sblocca un ponte sopra il percorso; il mirino evidenzia il bersaglio disponibile.
 
+Oltre la parete si trova uno Slime di Muschio da affrontare con la Lama di Rovo: combo di tre colpi, attacco caricato, attacchi in aria e picchiata. Le radici possono immobilizzare lo Slime e aumentare i danni subiti. L'interfaccia mostra la vita del personaggio e l'obiettivo; R ripristina vita e avversario dopo una sconfitta o per ripetere la prova.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
@@ -21,6 +23,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Wall jump: muoversi verso una parete e saltare.
 - Dash: Shift o tasto destro del mouse; tasto Est sul gamepad.
 - Potere delle Radici: Q / F o tasto centrale del mouse; tasto Nord o dorsale destro sul gamepad.
+- Attacco: J / Z o clic sinistro; tasto Ovest sul gamepad. Tieni premuto per caricare; in aria, premi Giù e attacca per la picchiata.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti

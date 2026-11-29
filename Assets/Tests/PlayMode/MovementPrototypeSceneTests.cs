@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using Rootbound.Core;
+using Rootbound.Combat;
 using Rootbound.Player;
 using Rootbound.World;
 using UnityEngine;
@@ -83,6 +84,11 @@ namespace Rootbound.Tests
             Assert.AreEqual(3f, player.Body.position.x, 0.1f);
             Assert.IsTrue(player.IsGrounded);
 
+            yield return CaptureScene("movement-prototype.png");
+        }
+
+        private static IEnumerator CaptureScene(string fileName)
+        {
             if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
             {
                 var camera = Camera.main;
@@ -97,12 +103,117 @@ namespace Rootbound.Tests
                 image.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
                 image.Apply();
                 Directory.CreateDirectory("Logs");
-                File.WriteAllBytes("Logs/movement-prototype.png", image.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine("Logs", fileName), image.EncodeToPNG());
                 RenderTexture.active = active;
                 camera.targetTexture = previous;
                 Object.Destroy(image);
                 Object.Destroy(target);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator BladeComboDefeatsSlimeAndRestartRestoresEncounter()
+        {
+            yield return PlaceCombatants();
+            var controller = Object.FindAnyObjectByType<MovementPrototypeController>();
+            bool defeated = false;
+            controller.TrainingEnemy.HealthComp.OnDied += () => defeated = true;
+            for (int hit = 0; hit < 3; hit++)
+            {
+                InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+                yield return new WaitForSeconds(0.05f);
+                InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+                yield return new WaitForSeconds(0.28f);
+            }
+            Assert.IsTrue(defeated, "La combo completa deve sconfiggere lo Slime.");
+            Assert.IsTrue(controller.TrainingEnemy == null);
+            StringAssert.Contains("Slime sconfitto", GameObject.Find("CombatStatus").GetComponent<UnityEngine.UI.Text>().text);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.2f);
+            Assert.IsNotNull(controller.TrainingEnemy);
+            Assert.AreEqual(34, controller.TrainingEnemy.HealthComp.CurrentHp);
+        }
+
+        [UnityTest]
+        public IEnumerator HoldingAttackProducesChargedBladeDamage()
+        {
+            yield return PlaceCombatants();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            enemy.HealthComp.Configure(100, 0.08f, enemy.GetComponentInChildren<SpriteRenderer>());
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+            yield return new WaitForSeconds(0.52f);
+            Assert.IsTrue(Object.FindAnyObjectByType<PlayerCombat>().IsChargeReady);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.15f);
+            Assert.AreEqual(62, enemy.HealthComp.CurrentHp);
+            yield return CaptureScene("combat-prototype.png");
+        }
+
+        [UnityTest]
+        public IEnumerator DownwardAirAttackDamagesEnemyOnLanding()
+        {
+            yield return PlaceCombatants();
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            player.Body.position = new Vector2(39f, 7.2f);
+            player.Body.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.06f);
+            Assert.IsFalse(player.IsGrounded);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.S, Key.J));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.45f);
+            Assert.AreEqual(8, enemy.HealthComp.CurrentHp);
+        }
+
+        [UnityTest]
+        public IEnumerator RootBoundEnemyReceivesDamageBonusOnlyOnce()
+        {
+            yield return PlaceCombatants();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            enemy.ApplyRootBind(1f);
+            var combat = Object.FindAnyObjectByType<PlayerCombat>();
+            Assert.AreEqual(1, combat.ExecuteAttack());
+            Assert.AreEqual(22, enemy.HealthComp.CurrentHp);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator SlimeContactDamagesPlayerAndDeathCanBeRestarted()
+        {
+            yield return PlaceCombatants(false);
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            player.Body.position = enemy.GetComponent<Rigidbody2D>().position + new Vector2(-0.65f, 0f);
+            yield return new WaitForSeconds(0.15f);
+            var health = player.GetComponent<HealthComponent>();
+            Assert.Less(health.CurrentHp, 10, "Il contatto con lo Slime deve infliggere danni.");
+            health.ApplyDamage(100, Vector2.zero, 0f, bypassInvuln: true);
+            Assert.IsTrue(player.IsControlLocked);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(10, health.CurrentHp);
+            Assert.IsFalse(player.IsControlLocked);
+            Assert.AreEqual(3f, player.Body.position.x, 0.1f);
+        }
+
+        private IEnumerator PlaceCombatants(bool freezeEnemy = true)
+        {
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            enemy.enabled = !freezeEnemy;
+            var enemyBody = enemy.GetComponent<Rigidbody2D>();
+            enemyBody.constraints = freezeEnemy ? RigidbodyConstraints2D.FreezeAll : RigidbodyConstraints2D.FreezeRotation;
+            enemyBody.position = new Vector2(39.7f, 4.03f);
+            enemyBody.linearVelocity = Vector2.zero;
+            player.Body.position = new Vector2(38.5f, 4.03f);
+            player.Body.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.12f);
+            Assert.IsTrue(player.IsGrounded);
         }
 
         [UnityTest]

@@ -1,5 +1,6 @@
 using System.IO;
 using Rootbound.Core;
+using Rootbound.Combat;
 using Rootbound.Player;
 using Rootbound.Visuals;
 using Rootbound.World;
@@ -91,9 +92,11 @@ namespace Rootbound.Editor
             playerObject.AddComponent<PlayerInputReader>();
             var player = playerObject.AddComponent<PlayerController2D>();
             playerObject.AddComponent<RootPowerController>();
+            playerObject.AddComponent<HealthComponent>();
+            playerObject.AddComponent<PlayerCombat>();
             var controller = new GameObject("MovementPrototype").AddComponent<MovementPrototypeController>();
-            controller.Configure(art, player, follow, anchors, naturalSwitch, rootBridge);
-            CreateInstructions(camera);
+            var status = CreateInstructions(camera);
+            controller.Configure(art, player, follow, anchors, naturalSwitch, rootBridge, status);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -141,7 +144,7 @@ namespace Rootbound.Editor
             return obj;
         }
 
-        private static void CreateInstructions(Camera camera)
+        private static Text CreateInstructions(Camera camera)
         {
             var obj = new GameObject("Instructions", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             var canvas = obj.GetComponent<Canvas>();
@@ -159,7 +162,7 @@ namespace Rootbound.Editor
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(20f, -20f);
-            rect.sizeDelta = new Vector2(620f, 128f);
+            rect.sizeDelta = new Vector2(620f, 152f);
             panel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.88f);
             var label = new GameObject("Controls", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(panel.transform, false);
@@ -172,8 +175,22 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare";
             text.raycastTarget = false;
+            var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
+            statusObject.transform.SetParent(obj.transform, false);
+            var statusRect = statusObject.GetComponent<RectTransform>();
+            statusRect.anchorMin = statusRect.anchorMax = Vector2.one;
+            statusRect.pivot = Vector2.one;
+            statusRect.anchoredPosition = new Vector2(-20f, -20f);
+            statusRect.sizeDelta = new Vector2(500f, 100f);
+            var statusText = statusObject.GetComponent<Text>();
+            statusText.font = text.font;
+            statusText.fontSize = 20;
+            statusText.alignment = TextAnchor.UpperRight;
+            statusText.color = text.color;
+            statusText.raycastTarget = false;
+            return statusText;
         }
     }
 }

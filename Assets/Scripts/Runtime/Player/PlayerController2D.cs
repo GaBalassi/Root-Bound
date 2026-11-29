@@ -183,6 +183,16 @@ namespace Rootbound.Player
             _dashCooldownTimer = 0f;
         }
 
+        public void ResetMotion()
+        {
+            _isRootPulling = _isWallSliding = _controlLocked = false;
+            _dashTimer = _rootPullTimer = _jumpBufferTimer = _coyoteTimer = 0f;
+            _wallJumpLockTimer = _combatAnimTimer = _hurtVisualTimer = 0f;
+            ResetAirMobility();
+            _rb.linearVelocity = Vector2.zero;
+            _rb.gravityScale = config.gravityScale;
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
