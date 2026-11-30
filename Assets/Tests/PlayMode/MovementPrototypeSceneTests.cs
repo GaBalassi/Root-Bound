@@ -18,6 +18,7 @@ namespace Rootbound.Tests
     public sealed class MovementPrototypeSceneTests
     {
         private Keyboard _keyboard;
+        private Gamepad _gamepad;
         private InputSettings.BackgroundBehavior _backgroundBehavior;
 #if UNITY_EDITOR
         private InputSettings.EditorInputBehaviorInPlayMode _editorBehavior;
@@ -43,6 +44,8 @@ namespace Rootbound.Tests
         public IEnumerator TearDown()
         {
             InputSystem.RemoveDevice(_keyboard);
+            if (_gamepad != null) InputSystem.RemoveDevice(_gamepad);
+            _gamepad = null;
             InputSystem.settings.backgroundBehavior = _backgroundBehavior;
 #if UNITY_EDITOR
             InputSystem.settings.editorInputBehaviorInPlayMode = _editorBehavior;
@@ -109,6 +112,103 @@ namespace Rootbound.Tests
                 Object.Destroy(image);
                 Object.Destroy(target);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator NumberKeysSelectWeaponsAndUpdateTheHud()
+        {
+            var combat = Object.FindAnyObjectByType<PlayerCombat>();
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Digit2));
+            yield return null;
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, combat.CurrentWeapon);
+            StringAssert.Contains("Martello di Corteccia", GameObject.Find("CombatStatus").GetComponent<UnityEngine.UI.Text>().text);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Digit3));
+            yield return null;
+            Assert.AreEqual(WeaponType.FrustaDiLiana, combat.CurrentWeapon);
+            StringAssert.Contains("Frusta di Liana", GameObject.Find("CombatStatus").GetComponent<UnityEngine.UI.Text>().text);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Digit1));
+            yield return null;
+            Assert.AreEqual(WeaponType.LamaDiRovo, combat.CurrentWeapon);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+        }
+
+        [UnityTest]
+        public IEnumerator GamepadShoulderCyclesThroughAllWeapons()
+        {
+            _gamepad = InputSystem.AddDevice<Gamepad>();
+            var combat = Object.FindAnyObjectByType<PlayerCombat>();
+            foreach (var expected in new[] { WeaponType.MartelloDiCorteccia, WeaponType.FrustaDiLiana, WeaponType.LamaDiRovo })
+            {
+                InputSystem.QueueStateEvent(_gamepad, new GamepadState().WithButton(GamepadButton.LeftShoulder));
+                yield return null;
+                Assert.AreEqual(expected, combat.CurrentWeapon);
+                InputSystem.QueueStateEvent(_gamepad, new GamepadState());
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator WeaponChangeCancelsChargeWithoutSkippingAttackRecovery()
+        {
+            yield return PlaceCombatants();
+            var combat = Object.FindAnyObjectByType<PlayerCombat>();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+            yield return new WaitForSeconds(0.52f);
+            Assert.IsTrue(combat.IsChargeReady);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J, Key.Digit2));
+            yield return null;
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, combat.CurrentWeapon);
+            Assert.IsFalse(combat.IsChargeReady);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.1f);
+            Assert.AreEqual(34, enemy.HealthComp.CurrentHp);
+
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+            yield return new WaitForSeconds(0.05f);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.15f);
+            Assert.AreEqual(16, enemy.HealthComp.CurrentHp);
+
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Digit3));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+            yield return new WaitForSeconds(0.035f);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.05f);
+            Assert.AreEqual(16, enemy.HealthComp.CurrentHp, "Il cambio arma non deve saltare il recupero dell'attacco.");
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Digit2));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return CaptureScene("hammer-prototype.png");
+        }
+
+        [UnityTest]
+        public IEnumerator WhipReachesFurtherSlowsTheEnemyAndStaysEquippedAfterRestart()
+        {
+            yield return PlaceCombatants();
+            var combat = Object.FindAnyObjectByType<PlayerCombat>();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            enemy.GetComponent<Rigidbody2D>().position = new Vector2(41.2f, 4.03f);
+            Physics2D.SyncTransforms();
+            yield return new WaitForFixedUpdate();
+            Assert.AreEqual(0, combat.ExecuteAttack(), "La lama non deve raggiungere questo bersaglio lontano.");
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Digit3));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.25f);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.J));
+            yield return new WaitForSeconds(0.05f);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.15f);
+            Assert.AreEqual(23, enemy.HealthComp.CurrentHp);
+            Assert.IsTrue(enemy.GetComponent<StatusEffectComponent>().IsSlowed);
+            yield return CaptureScene("whip-prototype.png");
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, combat.CurrentWeapon);
         }
 
         [UnityTest]

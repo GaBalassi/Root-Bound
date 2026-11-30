@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Rootbound.Combat;
+using Rootbound.Core;
 using Rootbound.Player;
 using UnityEngine;
 
@@ -7,6 +8,19 @@ namespace Rootbound.Tests
 {
     public sealed class CombatTests
     {
+        [Test]
+        public void WeaponsOfferDistinctSpeedDamageAndReach()
+        {
+            var blade = WeaponCatalog.Get(WeaponType.LamaDiRovo);
+            var hammer = WeaponCatalog.Get(WeaponType.MartelloDiCorteccia);
+            var whip = WeaponCatalog.Get(WeaponType.FrustaDiLiana);
+            Assert.AreEqual(3, WeaponCatalog.All.Length);
+            Assert.Greater(hammer.ComboDamages[2], blade.ComboDamages[2]);
+            Assert.Greater(hammer.Cooldown, blade.Cooldown);
+            Assert.Greater(whip.Reach, blade.Reach);
+            Assert.Greater(whip.SlowDuration, 0f);
+        }
+
         [Test]
         public void DamageCombinesChargedAirAndLowHealthBonuses()
         {

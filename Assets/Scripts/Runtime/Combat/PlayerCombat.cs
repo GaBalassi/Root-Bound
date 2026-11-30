@@ -115,6 +115,8 @@ namespace Rootbound.Combat
         {
             _weaponType = type;
             _comboStep = 0;
+            _comboResetTimer = _chargeHoldTimer = 0f;
+            _isCharging = _chargeReadySoundPlayed = false;
             OnWeaponChanged?.Invoke(type);
         }
 

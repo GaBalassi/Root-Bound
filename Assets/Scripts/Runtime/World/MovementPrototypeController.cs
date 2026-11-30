@@ -4,6 +4,7 @@ using Rootbound.Enemies;
 using Rootbound.Player;
 using Rootbound.Visuals;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Rootbound.World
@@ -55,6 +56,7 @@ namespace Rootbound.World
             _health.OnDamaged += HandlePlayerDamaged;
             _health.OnDied += HandlePlayerDied;
             _combat.Initialize(player, _health, WeaponType.LamaDiRovo);
+            _combat.OnWeaponChanged += HandleWeaponChanged;
             SpawnTrainingEnemy();
             _input = player.GetComponent<IPlayerInput>();
             followCamera.SetTarget(player.transform);
@@ -66,7 +68,19 @@ namespace Rootbound.World
             if ((_input != null && _input.RestartPressed) || player.Body.position.y < -6f)
             {
                 ResetPlayer();
+                return;
             }
+
+            if (player.IsControlLocked) return;
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.digit1Key.wasPressedThisFrame)
+                _combat.SetWeapon(WeaponType.LamaDiRovo);
+            else if (keyboard != null && keyboard.digit2Key.wasPressedThisFrame)
+                _combat.SetWeapon(WeaponType.MartelloDiCorteccia);
+            else if (keyboard != null && keyboard.digit3Key.wasPressedThisFrame)
+                _combat.SetWeapon(WeaponType.FrustaDiLiana);
+            else if (Gamepad.current != null && Gamepad.current.leftShoulder.wasPressedThisFrame)
+                _combat.SetWeapon((WeaponType)(((int)_combat.CurrentWeapon + 1) % WeaponCatalog.All.Length));
         }
 
         public void ResetPlayer()
@@ -115,16 +129,22 @@ namespace Rootbound.World
             UpdateCombatStatus();
         }
 
+        private void HandleWeaponChanged(WeaponType weapon)
+        {
+            UpdateCombatStatus();
+        }
+
         private void UpdateCombatStatus()
         {
             if (combatStatus == null) return;
             string objective = _health.IsDead ? "Sei caduto. Premi R per ripartire." :
                 _enemyDefeated ? "Slime sconfitto! R per riprovare." : "Supera la parete e affronta lo Slime.";
-            combatStatus.text = $"Vita: {_health.CurrentHp} / {_health.MaxHp}\nLama di Rovo\n{objective}";
+            combatStatus.text = $"Vita: {_health.CurrentHp} / {_health.MaxHp}\n{_combat.Weapon.DisplayName}\n{objective}";
         }
 
         private void OnDestroy()
         {
+            if (_combat != null) _combat.OnWeaponChanged -= HandleWeaponChanged;
             if (_health != null)
             {
                 _health.OnDamaged -= HandlePlayerDamaged;

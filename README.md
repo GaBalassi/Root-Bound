@@ -10,6 +10,8 @@ Il Potere delle Radici permette di agganciarsi ai boccioli luminosi e slanciarsi
 
 Oltre la parete si trova uno Slime di Muschio da affrontare con la Lama di Rovo: combo di tre colpi, attacco caricato, attacchi in aria e picchiata. Le radici possono immobilizzare lo Slime e aumentare i danni subiti. L'interfaccia mostra la vita del personaggio e l'obiettivo; R ripristina vita e avversario dopo una sconfitta o per ripetere la prova.
 
+Nel percorso di prova sono disponibili tre armi: la Lama di Rovo è rapida, il Martello di Corteccia infligge colpi più lenti e potenti, la Frusta di Liana ha maggiore portata e rallenta i nemici. L'interfaccia mostra l'arma equipaggiata. Cambiare arma annulla la carica in corso; R mantiene l'arma scelta.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
@@ -24,6 +26,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Dash: Shift o tasto destro del mouse; tasto Est sul gamepad.
 - Potere delle Radici: Q / F o tasto centrale del mouse; tasto Nord o dorsale destro sul gamepad.
 - Attacco: J / Z o clic sinistro; tasto Ovest sul gamepad. Tieni premuto per caricare; in aria, premi Giù e attacca per la picchiata.
+- Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti
