@@ -175,7 +175,7 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3: scegli arma   ·   LB: cambia arma sul gamepad";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico";
             text.raycastTarget = false;
             var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
             statusObject.transform.SetParent(obj.transform, false);
@@ -183,7 +183,7 @@ namespace Rootbound.Editor
             statusRect.anchorMin = statusRect.anchorMax = Vector2.one;
             statusRect.pivot = Vector2.one;
             statusRect.anchoredPosition = new Vector2(-20f, -20f);
-            statusRect.sizeDelta = new Vector2(500f, 100f);
+            statusRect.sizeDelta = new Vector2(500f, 128f);
             var statusText = statusObject.GetComponent<Text>();
             statusText.font = text.font;
             statusText.fontSize = 20;

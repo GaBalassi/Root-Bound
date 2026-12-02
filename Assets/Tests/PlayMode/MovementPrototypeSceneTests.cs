@@ -3,6 +3,7 @@ using System.IO;
 using NUnit.Framework;
 using Rootbound.Core;
 using Rootbound.Combat;
+using Rootbound.Enemies;
 using Rootbound.Player;
 using Rootbound.World;
 using UnityEngine;
@@ -112,6 +113,124 @@ namespace Rootbound.Tests
                 Object.Destroy(image);
                 Object.Destroy(target);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator TabCyclesOpponentsAndRestartKeepsTheSelectedEnemy()
+        {
+            var controller = Object.FindAnyObjectByType<MovementPrototypeController>();
+            yield return ChangeOpponent();
+            Assert.IsInstanceOf<CorruptWolfEnemy>(controller.TrainingEnemy);
+            Assert.AreEqual(38, controller.TrainingEnemy.HealthComp.CurrentHp);
+            StringAssert.Contains("Lupo Corrotto", GameObject.Find("CombatStatus").GetComponent<UnityEngine.UI.Text>().text);
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return null;
+            Assert.IsInstanceOf<CorruptWolfEnemy>(controller.TrainingEnemy);
+            yield return ChangeOpponent();
+            Assert.IsInstanceOf<CarnivorousPlantEnemy>(controller.TrainingEnemy);
+            Assert.AreEqual(36, controller.TrainingEnemy.HealthComp.CurrentHp);
+            yield return ChangeOpponent();
+            Assert.IsInstanceOf<MossSlimeEnemy>(controller.TrainingEnemy);
+        }
+
+        [UnityTest]
+        public IEnumerator GamepadDpadChangesOpponentWithoutChangingWeapon()
+        {
+            _gamepad = InputSystem.AddDevice<Gamepad>();
+            var controller = Object.FindAnyObjectByType<MovementPrototypeController>();
+            var combat = Object.FindAnyObjectByType<PlayerCombat>();
+            combat.SetWeapon(WeaponType.FrustaDiLiana);
+            InputSystem.QueueStateEvent(_gamepad, new GamepadState().WithButton(GamepadButton.DpadRight));
+            yield return null;
+            InputSystem.QueueStateEvent(_gamepad, new GamepadState());
+            yield return null;
+            Assert.IsInstanceOf<CorruptWolfEnemy>(controller.TrainingEnemy);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, combat.CurrentWeapon);
+        }
+
+        [UnityTest]
+        public IEnumerator WolfTelegraphsItsLungeAndRootsInterruptIt()
+        {
+            yield return ChangeOpponent();
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            var wolf = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            var body = wolf.GetComponent<Rigidbody2D>();
+            body.position = new Vector2(42.4f, 4.03f);
+            body.linearVelocity = Vector2.zero;
+            player.Body.position = new Vector2(39f, 4.03f);
+            player.Body.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.12f);
+            Assert.Less(Mathf.Abs(body.linearVelocity.x), 1f, "Il lupo deve fermarsi per preparare la carica.");
+            yield return new WaitForSeconds(0.35f);
+            Assert.Greater(Mathf.Abs(body.linearVelocity.x), 8f);
+            wolf.ApplyRootBind(0.5f);
+            yield return new WaitForSeconds(0.05f);
+            Assert.IsTrue(wolf.GetComponent<StatusEffectComponent>().IsRootBound);
+            Assert.Less(Mathf.Abs(body.linearVelocity.x), 0.1f);
+            yield return CaptureScene("wolf-prototype.png");
+        }
+
+        [UnityTest]
+        public IEnumerator PlantFiresDamagingSporesAndRootsDelayTheNextShot()
+        {
+            yield return ChangeOpponent();
+            yield return ChangeOpponent();
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            var plant = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            player.Body.position = new Vector2(38.5f, 4.03f);
+            player.Body.linearVelocity = Vector2.zero;
+            player.Body.constraints = RigidbodyConstraints2D.FreezeAll;
+            var health = player.GetComponent<HealthComponent>();
+            bool sawProjectile = false;
+            float deadline = Time.time + 3f;
+            while (Time.time < deadline && health.CurrentHp == 10)
+            {
+                if (!sawProjectile && Object.FindAnyObjectByType<EnemyProjectile>() != null)
+                {
+                    sawProjectile = true;
+                    yield return CaptureScene("plant-prototype.png");
+                }
+                yield return null;
+            }
+            Assert.IsTrue(sawProjectile);
+            Assert.Less(health.CurrentHp, 10);
+            int remainingHealth = health.CurrentHp;
+            plant.ApplyRootBind(2.5f);
+            yield return new WaitForSeconds(2.2f);
+            Assert.IsTrue(plant.GetComponent<StatusEffectComponent>().IsRootBound);
+            Assert.AreEqual(remainingHealth, health.CurrentHp);
+            Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
+        }
+
+        [UnityTest]
+        public IEnumerator SporesDamageThePlayerDisappearOnTerrainAndClearWhenChangingOpponent()
+        {
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            var health = player.GetComponent<HealthComponent>();
+            var projectile = EnemyProjectile.Spawn((Vector2)player.transform.position + Vector2.up * 0.6f, Vector2.zero, 2, null);
+            yield return null;
+            yield return new WaitForSeconds(0.05f);
+            Assert.AreEqual(8, health.CurrentHp);
+            Assert.IsTrue(projectile == null);
+            var groundShot = EnemyProjectile.Spawn(new Vector2(5f, 1f), Vector2.zero, 1, null);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(groundShot == null);
+            var stray = EnemyProjectile.Spawn(new Vector2(39f, 7f), Vector2.zero, 1, null);
+            yield return ChangeOpponent();
+            Assert.IsTrue(stray == null);
+            Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
+            Assert.AreEqual(10, health.CurrentHp);
+        }
+
+        private IEnumerator ChangeOpponent()
+        {
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Tab));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return null;
         }
 
         [UnityTest]
@@ -227,7 +346,7 @@ namespace Rootbound.Tests
             }
             Assert.IsTrue(defeated, "La combo completa deve sconfiggere lo Slime.");
             Assert.IsTrue(controller.TrainingEnemy == null);
-            StringAssert.Contains("Slime sconfitto", GameObject.Find("CombatStatus").GetComponent<UnityEngine.UI.Text>().text);
+            StringAssert.Contains("Avversario sconfitto", GameObject.Find("CombatStatus").GetComponent<UnityEngine.UI.Text>().text);
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
             yield return null;
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState());

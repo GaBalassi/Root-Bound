@@ -8,7 +8,7 @@ Prototipo di movimento con un percorso nella foresta: piattaforme attraversabili
 
 Il Potere delle Radici permette di agganciarsi ai boccioli luminosi e slanciarsi tra le piattaforme. Un totem naturale sblocca un ponte sopra il percorso; il mirino evidenzia il bersaglio disponibile.
 
-Oltre la parete si trova uno Slime di Muschio da affrontare con la Lama di Rovo: combo di tre colpi, attacco caricato, attacchi in aria e picchiata. Le radici possono immobilizzare lo Slime e aumentare i danni subiti. L'interfaccia mostra la vita del personaggio e l'obiettivo; R ripristina vita e avversario dopo una sconfitta o per ripetere la prova.
+Nell'arena oltre la parete puoi affrontare uno Slime di Muschio, un Lupo Corrotto o una Pianta Carnivora. Lo Slime balza verso il personaggio, il Lupo prepara una carica e la Pianta spara spore. Le radici immobilizzano gli avversari e interrompono la preparazione dei loro attacchi. L'interfaccia mostra vita, arma, avversario e obiettivo; R ripristina vita e avversario dopo una sconfitta o per ripetere la prova.
 
 Nel percorso di prova sono disponibili tre armi: la Lama di Rovo è rapida, il Martello di Corteccia infligge colpi più lenti e potenti, la Frusta di Liana ha maggiore portata e rallenta i nemici. L'interfaccia mostra l'arma equipaggiata. Cambiare arma annulla la carica in corso; R mantiene l'arma scelta.
 
@@ -27,6 +27,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Potere delle Radici: Q / F o tasto centrale del mouse; tasto Nord o dorsale destro sul gamepad.
 - Attacco: J / Z o clic sinistro; tasto Ovest sul gamepad. Tieni premuto per caricare; in aria, premi Giù e attacca per la picchiata.
 - Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad.
+- Avversario: Tab o croce direzionale destra sul gamepad per scegliere il nemico successivo e ricominciare la prova. L'arma scelta viene mantenuta.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti

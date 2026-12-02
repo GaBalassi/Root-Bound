@@ -22,10 +22,17 @@ namespace Rootbound.World
         private IPlayerInput _input;
         private HealthComponent _health;
         private PlayerCombat _combat;
-        private MossSlimeEnemy _trainingEnemy;
+        private EnemyBase _trainingEnemy;
         private bool _enemyDefeated;
+        private int _opponentIndex;
 
-        public MossSlimeEnemy TrainingEnemy => _trainingEnemy;
+        public EnemyBase TrainingEnemy => _trainingEnemy;
+        public string TrainingEnemyName => _opponentIndex switch
+        {
+            1 => "Lupo Corrotto",
+            2 => "Pianta Carnivora",
+            _ => "Slime di Muschio"
+        };
 
         public void Configure(RootboundArtLibrary art, PlayerController2D controller, CameraFollow2D camera,
             RootAnchor[] anchors, NaturalSwitch naturalSwitch, GameObject bridge, Text status)
@@ -71,8 +78,15 @@ namespace Rootbound.World
                 return;
             }
 
-            if (player.IsControlLocked) return;
             var keyboard = Keyboard.current;
+            if ((keyboard != null && keyboard.tabKey.wasPressedThisFrame) ||
+                (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame))
+            {
+                _opponentIndex = (_opponentIndex + 1) % 3;
+                ResetPlayer();
+                return;
+            }
+            if (player.IsControlLocked) return;
             if (keyboard != null && keyboard.digit1Key.wasPressedThisFrame)
                 _combat.SetWeapon(WeaponType.LamaDiRovo);
             else if (keyboard != null && keyboard.digit2Key.wasPressedThisFrame)
@@ -100,13 +114,35 @@ namespace Rootbound.World
             if (_trainingEnemy != null)
             {
                 _trainingEnemy.HealthComp.OnDied -= HandleEnemyDefeated;
+                _trainingEnemy.gameObject.SetActive(false);
                 Destroy(_trainingEnemy.gameObject);
             }
+            foreach (var projectile in FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None))
+            {
+                if (projectile.gameObject.scene != gameObject.scene) continue;
+                projectile.gameObject.SetActive(false);
+                Destroy(projectile.gameObject);
+            }
             _enemyDefeated = false;
-            var enemy = new GameObject("TrainingMossSlime");
-            enemy.transform.position = new Vector3(40.5f, 4.1f, 0f);
-            _trainingEnemy = enemy.AddComponent<MossSlimeEnemy>();
-            _trainingEnemy.InitializeEnemy(artLibrary, player.transform, 34, 0, 0);
+            var enemy = new GameObject("TrainingOpponent");
+            enemy.transform.position = new Vector3(40.5f, _opponentIndex == 2 ? 4f : 4.1f, 0f);
+            int health;
+            switch (_opponentIndex)
+            {
+                case 1:
+                    _trainingEnemy = enemy.AddComponent<CorruptWolfEnemy>();
+                    health = 38;
+                    break;
+                case 2:
+                    _trainingEnemy = enemy.AddComponent<CarnivorousPlantEnemy>();
+                    health = 36;
+                    break;
+                default:
+                    _trainingEnemy = enemy.AddComponent<MossSlimeEnemy>();
+                    health = 34;
+                    break;
+            }
+            _trainingEnemy.InitializeEnemy(artLibrary, player.transform, health, 0, 0);
             _trainingEnemy.HealthComp.OnDied += HandleEnemyDefeated;
             UpdateCombatStatus();
         }
@@ -138,8 +174,8 @@ namespace Rootbound.World
         {
             if (combatStatus == null) return;
             string objective = _health.IsDead ? "Sei caduto. Premi R per ripartire." :
-                _enemyDefeated ? "Slime sconfitto! R per riprovare." : "Supera la parete e affronta lo Slime.";
-            combatStatus.text = $"Vita: {_health.CurrentHp} / {_health.MaxHp}\n{_combat.Weapon.DisplayName}\n{objective}";
+                _enemyDefeated ? "Avversario sconfitto! R per riprovare." : "Raggiungi l'arena oltre la parete.";
+            combatStatus.text = $"Vita: {_health.CurrentHp} / {_health.MaxHp}\n{_combat.Weapon.DisplayName}\nAvversario: {TrainingEnemyName}\n{objective}";
         }
 
         private void OnDestroy()
