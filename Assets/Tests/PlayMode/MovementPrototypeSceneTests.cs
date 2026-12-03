@@ -91,7 +91,7 @@ namespace Rootbound.Tests
             yield return CaptureScene("movement-prototype.png");
         }
 
-        private static IEnumerator CaptureScene(string fileName)
+        internal static IEnumerator CaptureScene(string fileName)
         {
             if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
             {

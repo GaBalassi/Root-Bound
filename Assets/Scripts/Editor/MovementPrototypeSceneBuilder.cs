@@ -28,22 +28,8 @@ namespace Rootbound.Editor
             AssetDatabase.Refresh();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var cameraObject = new GameObject("Main Camera");
-            cameraObject.tag = "MainCamera";
-            cameraObject.transform.position = new Vector3(10f, 5.625f, -10f);
-            var camera = cameraObject.AddComponent<Camera>();
-            camera.orthographic = true;
-            camera.orthographicSize = 5.625f;
-            camera.nearClipPlane = 0.3f;
-            camera.farClipPlane = 100f;
-            camera.backgroundColor = new Color(0.07f, 0.18f, 0.16f);
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            cameraObject.AddComponent<AudioListener>();
-            cameraObject.AddComponent<UniversalAdditionalCameraData>();
-            var follow = cameraObject.AddComponent<CameraFollow2D>();
-            var globalLight = new GameObject("Global Light 2D").AddComponent<Light2D>();
-            globalLight.lightType = Light2D.LightType.Global;
-            globalLight.intensity = 1f;
+            var camera = CreateCamera(5.625f);
+            var follow = camera.GetComponent<CameraFollow2D>();
 
             var terrain = new GameObject("TrainingGround").transform;
             CreateBlock("Ground", new Rect(0f, 0f, 44f, 2f), art.dirtTiles[0], terrain);
@@ -76,10 +62,45 @@ namespace Rootbound.Editor
                     new Vector3(x + 0.5f, 1.9f, 0f), RootboundLayers.SortTiles, terrain).sortingOrder = 1;
             }
 
+            var player = CreatePlayer(art, new Vector2(3f, 2.1f));
+            var controller = new GameObject("MovementPrototype").AddComponent<MovementPrototypeController>();
+            var status = CreateInstructions(camera);
+            controller.Configure(art, player, follow, anchors, naturalSwitch, rootBridge, status);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            BossPrototypeSceneBuilder.Build();
+            EditorSceneManager.OpenScene(ScenePath);
+            AssetDatabase.SaveAssets();
+        }
+
+        internal static Camera CreateCamera(float orthographicSize)
+        {
+            var cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            cameraObject.transform.position = new Vector3(10f, 5.625f, -10f);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = orthographicSize;
+            camera.nearClipPlane = 0.3f;
+            camera.farClipPlane = 100f;
+            camera.backgroundColor = new Color(0.07f, 0.18f, 0.16f);
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            cameraObject.AddComponent<AudioListener>();
+            cameraObject.AddComponent<UniversalAdditionalCameraData>();
+            var follow = cameraObject.AddComponent<CameraFollow2D>();
+            var globalLight = new GameObject("Global Light 2D").AddComponent<Light2D>();
+            globalLight.lightType = Light2D.LightType.Global;
+            globalLight.intensity = 1f;
+
+            return camera;
+        }
+
+        internal static PlayerController2D CreatePlayer(RootboundArtLibrary art, Vector2 spawn)
+        {
             var playerObject = new GameObject("Player");
             playerObject.tag = "Player";
             playerObject.layer = RootboundLayers.Player;
-            playerObject.transform.position = new Vector3(3f, 2.1f, 0f);
+            playerObject.transform.position = spawn;
             var collider = playerObject.AddComponent<BoxCollider2D>();
             collider.size = new Vector2(0.85f, 1.25f);
             collider.offset = new Vector2(0f, 0.625f);
@@ -94,16 +115,10 @@ namespace Rootbound.Editor
             playerObject.AddComponent<RootPowerController>();
             playerObject.AddComponent<HealthComponent>();
             playerObject.AddComponent<PlayerCombat>();
-            var controller = new GameObject("MovementPrototype").AddComponent<MovementPrototypeController>();
-            var status = CreateInstructions(camera);
-            controller.Configure(art, player, follow, anchors, naturalSwitch, rootBridge, status);
-
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            AssetDatabase.SaveAssets();
+            return player;
         }
 
-        private static SpriteRenderer CreateSprite(string name, Sprite sprite, Vector3 position, string sortingLayer, Transform parent)
+        internal static SpriteRenderer CreateSprite(string name, Sprite sprite, Vector3 position, string sortingLayer, Transform parent)
         {
             var obj = new GameObject(name);
             obj.transform.SetParent(parent, false);
@@ -114,7 +129,7 @@ namespace Rootbound.Editor
             return renderer;
         }
 
-        private static GameObject CreateBlock(string name, Rect bounds, Sprite sprite, Transform parent)
+        internal static GameObject CreateBlock(string name, Rect bounds, Sprite sprite, Transform parent)
         {
             var renderer = CreateSprite(name, sprite, bounds.center, RootboundLayers.SortTiles, parent);
             renderer.drawMode = SpriteDrawMode.Tiled;
@@ -124,7 +139,7 @@ namespace Rootbound.Editor
             return renderer.gameObject;
         }
 
-        private static GameObject CreatePlatform(string name, Rect bounds, Sprite sprite, Transform parent)
+        internal static GameObject CreatePlatform(string name, Rect bounds, Sprite sprite, Transform parent)
         {
             var obj = CreateBlock(name, bounds, sprite, parent);
             Object.DestroyImmediate(obj.GetComponent<SpriteRenderer>());
@@ -162,7 +177,7 @@ namespace Rootbound.Editor
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(20f, -20f);
-            rect.sizeDelta = new Vector2(620f, 176f);
+            rect.sizeDelta = new Vector2(620f, 204f);
             panel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.88f);
             var label = new GameObject("Controls", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(panel.transform, false);
@@ -175,7 +190,7 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano";
             text.raycastTarget = false;
             var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
             statusObject.transform.SetParent(obj.transform, false);

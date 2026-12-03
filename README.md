@@ -12,6 +12,8 @@ Nell'arena oltre la parete puoi affrontare uno Slime di Muschio, un Lupo Corrott
 
 Nel percorso di prova sono disponibili tre armi: la Lama di Rovo è rapida, il Martello di Corteccia infligge colpi più lenti e potenti, la Frusta di Liana ha maggiore portata e rallenta i nemici. L'interfaccia mostra l'arma equipaggiata. Cambiare arma annulla la carica in corso; R mantiene l'arma scelta.
 
+Una seconda arena ospita il Guardiano delle Radici: schianti, eruzioni anticipate da segnali a terra e raffiche di spore. A metà vita entra nella seconda fase, con attacchi più fitti. Le radici lo espongono durante il recupero o la preparazione della raffica; dopo tre attacchi si apre anche una finestra di vulnerabilità. La barra del boss mostra vita e fase. Premi B per passare tra allenamento e arena, R per ricominciare lo scontro mantenendo l'arma.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
@@ -28,11 +30,12 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Attacco: J / Z o clic sinistro; tasto Ovest sul gamepad. Tieni premuto per caricare; in aria, premi Giù e attacca per la picchiata.
 - Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad.
 - Avversario: Tab o croce direzionale destra sul gamepad per scegliere il nemico successivo e ricominciare la prova. L'arma scelta viene mantenuta.
+- Arena del Guardiano / allenamento: B o croce direzionale sinistra sul gamepad.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti
 
-Il comando `Rootbound > Build Movement Prototype` ricostruisce la scena di prova. I test EditMode e PlayMode sono disponibili nel Test Runner di Unity.
+Il comando `Rootbound > Build Movement Prototype` ricostruisce entrambe le scene di prova. `Rootbound > Build Boss Prototype` ricostruisce solo l'arena del Guardiano. Le scene sono incluse nelle impostazioni di build. I test EditMode e PlayMode sono disponibili nel Test Runner di Unity.
 
 ## Versionamento
 

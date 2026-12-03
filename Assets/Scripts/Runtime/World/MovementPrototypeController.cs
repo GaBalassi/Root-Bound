@@ -6,6 +6,7 @@ using Rootbound.Visuals;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 namespace Rootbound.World
 {
@@ -79,6 +80,12 @@ namespace Rootbound.World
             }
 
             var keyboard = Keyboard.current;
+            if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
+                (Gamepad.current != null && Gamepad.current.dpad.left.wasPressedThisFrame))
+            {
+                SceneManager.LoadScene("BossPrototype");
+                return;
+            }
             if ((keyboard != null && keyboard.tabKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame))
             {
