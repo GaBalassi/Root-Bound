@@ -114,6 +114,7 @@ namespace Rootbound.World
             player.transform.position = spawnPoint;
             followCamera.SnapToTarget();
             SpawnTrainingEnemy();
+            GetComponent<PrototypeRewards>()?.ResetRewards();
         }
 
         private void SpawnTrainingEnemy()
@@ -149,7 +150,9 @@ namespace Rootbound.World
                     health = 34;
                     break;
             }
-            _trainingEnemy.InitializeEnemy(artLibrary, player.transform, health, 0, 0);
+            int coins = _opponentIndex == 1 ? 3 : 2;
+            int seeds = _opponentIndex == 0 ? 1 : 2;
+            _trainingEnemy.InitializeEnemy(artLibrary, player.transform, health, coins, seeds);
             _trainingEnemy.HealthComp.OnDied += HandleEnemyDefeated;
             UpdateCombatStatus();
         }

@@ -66,6 +66,7 @@ namespace Rootbound.Editor
             var controller = new GameObject("MovementPrototype").AddComponent<MovementPrototypeController>();
             var status = CreateInstructions(camera);
             controller.Configure(art, player, follow, anchors, naturalSwitch, rootBridge, status);
+            ConfigureRewards(controller.gameObject, art, player, status.transform.parent, true);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             BossPrototypeSceneBuilder.Build();
@@ -116,6 +117,36 @@ namespace Rootbound.Editor
             playerObject.AddComponent<HealthComponent>();
             playerObject.AddComponent<PlayerCombat>();
             return player;
+        }
+
+        internal static void ConfigureRewards(GameObject controller, RootboundArtLibrary art,
+            PlayerController2D player, Transform canvas, bool coursePickups)
+        {
+            var panel = new GameObject("CurrencyPanel", typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(canvas, false);
+            var rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.pivot = Vector2.zero;
+            rect.anchoredPosition = new Vector2(20f, 20f);
+            rect.sizeDelta = new Vector2(470f, 46f);
+            panel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.88f);
+            panel.GetComponent<Image>().raycastTarget = false;
+            var label = new GameObject("CurrencyStatus", typeof(RectTransform), typeof(Text));
+            label.transform.SetParent(panel.transform, false);
+            var labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = new Vector2(16f, 4f);
+            labelRect.offsetMax = new Vector2(-16f, -4f);
+            var text = label.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = 22;
+            text.color = new Color(1f, 0.88f, 0.45f);
+            text.alignment = TextAnchor.MiddleLeft;
+            text.raycastTarget = false;
+            var coins = coursePickups ? new[] { new Vector2(8.5f, 5.2f), new Vector2(10f, 5.2f), new Vector2(11.5f, 5.2f) } : new Vector2[0];
+            var seeds = coursePickups ? new[] { new Vector2(17.5f, 7.4f) } : new Vector2[0];
+            controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds);
         }
 
         internal static SpriteRenderer CreateSprite(string name, Sprite sprite, Vector3 position, string sortingLayer, Transform parent)

@@ -14,6 +14,8 @@ Nel percorso di prova sono disponibili tre armi: la Lama di Rovo è rapida, il M
 
 Una seconda arena ospita il Guardiano delle Radici: schianti, eruzioni anticipate da segnali a terra e raffiche di spore. A metà vita entra nella seconda fase, con attacchi più fitti. Le radici lo espongono durante il recupero o la preparazione della raffica; dopo tre attacchi si apre anche una finestra di vulnerabilità. La barra del boss mostra vita e fase. Premi B per passare tra allenamento e arena, R per ricominciare lo scontro mantenendo l'arma.
 
+Monete e Semi Magici si trovano sulle piattaforme del percorso e vengono lasciati dagli avversari sconfitti. Avvicinandosi, le risorse vengono attirate dal personaggio e aggiornano i contatori nell'interfaccia. Il Guardiano lascia una ricompensa maggiore. I contatori e le risorse a terra si azzerano con R, cambiando avversario o passando da un'arena all'altra; le risorse del percorso ricompaiono al riavvio.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.

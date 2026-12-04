@@ -98,6 +98,7 @@ namespace Rootbound.World
             player.transform.position = _spawnPoint;
             followCamera.SnapToTarget();
             SpawnBoss();
+            GetComponent<PrototypeRewards>()?.ResetRewards();
         }
 
         private void SpawnBoss()
@@ -114,7 +115,7 @@ namespace Rootbound.World
             obj.transform.position = new Vector3(22f, 2.1f, 0f);
             _boss = obj.AddComponent<RootGuardianBoss>();
             _boss.ConfigureArenaBounds(0f, 28f, 2f);
-            _boss.InitializeEnemy(artLibrary, player.transform, RootGuardianBoss.DefaultBossMaxHp, 0, 0);
+            _boss.InitializeEnemy(artLibrary, player.transform, RootGuardianBoss.DefaultBossMaxHp, 15, 12);
             _boss.OnBossHpChanged += HandleBossHpChanged;
             _boss.OnPhaseTwoEntered += HandlePhaseTwo;
             _boss.OnBossDefeated += HandleVictory;

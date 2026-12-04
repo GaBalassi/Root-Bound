@@ -82,6 +82,7 @@ namespace Rootbound.Editor
             image.raycastTarget = false;
             var controller = new GameObject("BossPrototype").AddComponent<BossPrototypeController>();
             controller.Configure(art, player, camera.GetComponent<CameraFollow2D>(), anchors, status, bossLabel, image);
+            MovementPrototypeSceneBuilder.ConfigureRewards(controller.gameObject, art, player, canvas.transform, false);
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[]
             {
