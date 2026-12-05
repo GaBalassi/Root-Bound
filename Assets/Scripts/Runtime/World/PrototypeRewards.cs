@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Rootbound.Combat;
 using Rootbound.Core;
 using Rootbound.Enemies;
@@ -12,28 +13,73 @@ namespace Rootbound.World
         [SerializeField] private RootboundArtLibrary artLibrary;
         [SerializeField] private PlayerController2D player;
         [SerializeField] private Text currencyText;
+        [SerializeField] private Text interactionPrompt;
         [SerializeField] private Vector2[] coinPositions = new Vector2[0];
         [SerializeField] private Vector2[] seedPositions = new Vector2[0];
+        [SerializeField] private Vector2[] chestPositions = new Vector2[0];
+        private readonly List<TreasureChest> _chests = new List<TreasureChest>();
+        private IPlayerInput _input;
 
         public int Coins { get; private set; }
         public int Seeds { get; private set; }
+        public IReadOnlyList<TreasureChest> Chests => _chests;
+        public TreasureChest NearestChest { get; private set; }
 
         public void Configure(RootboundArtLibrary art, PlayerController2D controller, Text status,
-            Vector2[] coins, Vector2[] seeds)
+            Vector2[] coins, Vector2[] seeds, Text prompt, Vector2[] chests)
         {
             artLibrary = art;
             player = controller;
             currencyText = status;
             coinPositions = coins;
             seedPositions = seeds;
+            interactionPrompt = prompt;
+            chestPositions = chests;
         }
 
         private void OnEnable() => EnemyBase.OnAnyEnemyDefeated += HandleEnemyDefeated;
         private void OnDisable() => EnemyBase.OnAnyEnemyDefeated -= HandleEnemyDefeated;
-        private void Start() => ResetRewards();
+        private void Start()
+        {
+            _input = player.GetComponent<IPlayerInput>();
+            ResetRewards();
+        }
+
+        private void Update()
+        {
+            NearestChest = null;
+            if (player != null && !player.IsControlLocked && !player.GetComponent<HealthComponent>().IsDead)
+            {
+                float nearestDistance = 2.2f * 2.2f;
+                foreach (var chest in _chests)
+                {
+                    if (chest == null || chest.IsOpened || !chest.gameObject.activeInHierarchy) continue;
+                    float distance = ((Vector2)chest.transform.position - (Vector2)player.transform.position).sqrMagnitude;
+                    if (distance > nearestDistance) continue;
+                    nearestDistance = distance;
+                    NearestChest = chest;
+                }
+                if (NearestChest != null && _input != null && _input.InteractPressed)
+                {
+                    NearestChest.TryOpen();
+                    NearestChest = null;
+                }
+            }
+            if (interactionPrompt != null)
+                interactionPrompt.text = NearestChest != null ? "[E / D-pad su] Apri forziere" : string.Empty;
+        }
 
         public void ResetRewards()
         {
+            foreach (var chest in _chests)
+            {
+                if (chest == null) continue;
+                chest.gameObject.SetActive(false);
+                Destroy(chest.gameObject);
+            }
+            _chests.Clear();
+            NearestChest = null;
+            if (interactionPrompt != null) interactionPrompt.text = string.Empty;
             foreach (var pickup in FindObjectsByType<ResourcePickup>(FindObjectsSortMode.None))
             {
                 if (pickup.gameObject.scene != gameObject.scene) continue;
@@ -45,7 +91,24 @@ namespace Rootbound.World
                 ResourcePickup.Spawn(position, PickupKind.Coin, 1, artLibrary, HandlePickup);
             foreach (var position in seedPositions)
                 ResourcePickup.Spawn(position, PickupKind.Seed, 1, artLibrary, HandlePickup);
+            foreach (var position in chestPositions)
+            {
+                var obj = new GameObject("TreasureChest_" + (_chests.Count + 1));
+                obj.transform.position = position;
+                var chest = obj.AddComponent<TreasureChest>();
+                chest.Initialize(artLibrary, HandleChestOpened);
+                _chests.Add(chest);
+            }
             UpdateCurrency();
+        }
+
+        private void HandleChestOpened(TreasureChest chest)
+        {
+            Vector2 position = (Vector2)chest.transform.position + Vector2.up * 0.7f;
+            for (int i = 0; i < 3; i++)
+                ResourcePickup.Spawn(position, PickupKind.Coin, 1, artLibrary, HandlePickup);
+            for (int i = 0; i < 2; i++)
+                ResourcePickup.Spawn(position, PickupKind.Seed, 1, artLibrary, HandlePickup);
         }
 
         private void HandleEnemyDefeated(EnemyBase enemy, Vector2 position, int coins, int seeds)

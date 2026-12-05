@@ -16,6 +16,8 @@ Una seconda arena ospita il Guardiano delle Radici: schianti, eruzioni anticipat
 
 Monete e Semi Magici si trovano sulle piattaforme del percorso e vengono lasciati dagli avversari sconfitti. Avvicinandosi, le risorse vengono attirate dal personaggio e aggiornano i contatori nell'interfaccia. Il Guardiano lascia una ricompensa maggiore. I contatori e le risorse a terra si azzerano con R, cambiando avversario o passando da un'arena all'altra; le risorse del percorso ricompaiono al riavvio.
 
+Sulle piattaforme alte del percorso ci sono due forzieri. Avvicinati e premi E o croce direzionale su: ciascuno lascia 3 Monete e 2 Semi Magici da raccogliere. Un suggerimento compare quando sei abbastanza vicino; il forziere resta aperto fino al riavvio della prova. R e il cambio di avversario ripristinano anche i forzieri.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
@@ -33,6 +35,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad.
 - Avversario: Tab o croce direzionale destra sul gamepad per scegliere il nemico successivo e ricominciare la prova. L'arma scelta viene mantenuta.
 - Arena del Guardiano / allenamento: B o croce direzionale sinistra sul gamepad.
+- Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti

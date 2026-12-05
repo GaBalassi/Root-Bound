@@ -146,7 +146,24 @@ namespace Rootbound.Editor
             text.raycastTarget = false;
             var coins = coursePickups ? new[] { new Vector2(8.5f, 5.2f), new Vector2(10f, 5.2f), new Vector2(11.5f, 5.2f) } : new Vector2[0];
             var seeds = coursePickups ? new[] { new Vector2(17.5f, 7.4f) } : new Vector2[0];
-            controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds);
+            var promptObject = new GameObject("InteractionPrompt", typeof(RectTransform), typeof(Text));
+            promptObject.transform.SetParent(canvas, false);
+            var promptRect = promptObject.GetComponent<RectTransform>();
+            promptRect.anchorMin = promptRect.anchorMax = new Vector2(1f, 0f);
+            promptRect.pivot = new Vector2(1f, 0f);
+            promptRect.anchoredPosition = new Vector2(-20f, 20f);
+            promptRect.sizeDelta = new Vector2(730f, 46f);
+            var prompt = promptObject.GetComponent<Text>();
+            prompt.font = text.font;
+            prompt.fontSize = 22;
+            prompt.color = new Color(0.65f, 1f, 0.75f);
+            prompt.alignment = TextAnchor.MiddleRight;
+            prompt.raycastTarget = false;
+            var promptOutline = promptObject.AddComponent<Outline>();
+            promptOutline.effectColor = new Color(0.02f, 0.06f, 0.04f, 1f);
+            promptOutline.effectDistance = new Vector2(1.5f, -1.5f);
+            var chests = coursePickups ? new[] { new Vector2(16.5f, 6.8f), new Vector2(27f, 5f) } : new Vector2[0];
+            controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds, prompt, chests);
         }
 
         internal static SpriteRenderer CreateSprite(string name, Sprite sprite, Vector3 position, string sortingLayer, Transform parent)
@@ -208,7 +225,7 @@ namespace Rootbound.Editor
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(20f, -20f);
-            rect.sizeDelta = new Vector2(620f, 204f);
+            rect.sizeDelta = new Vector2(620f, 232f);
             panel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.88f);
             var label = new GameObject("Controls", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(panel.transform, false);
@@ -221,7 +238,7 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: apri i forzieri vicini";
             text.raycastTarget = false;
             var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
             statusObject.transform.SetParent(obj.transform, false);
