@@ -63,6 +63,7 @@ namespace Rootbound.World
             _health.Configure(10, 0.7f, player.GetComponentInChildren<SpriteRenderer>());
             _health.OnDamaged += HandlePlayerDamaged;
             _health.OnDied += HandlePlayerDied;
+            _health.OnHealed += HandlePlayerHealed;
             _combat.Initialize(player, _health, WeaponType.LamaDiRovo);
             _combat.OnWeaponChanged += HandleWeaponChanged;
             SpawnTrainingEnemy();
@@ -79,6 +80,7 @@ namespace Rootbound.World
                 return;
             }
 
+            if (GetComponent<PrototypeRelicController>()?.BlocksGameplayInput == true) return;
             var keyboard = Keyboard.current;
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.dpad.left.wasPressedThisFrame))
@@ -163,6 +165,8 @@ namespace Rootbound.World
             UpdateCombatStatus();
         }
 
+        private void HandlePlayerHealed(int amount, int current, int maximum) => UpdateCombatStatus();
+
         private void HandlePlayerDied()
         {
             player.SetControlLocked(true);
@@ -195,6 +199,7 @@ namespace Rootbound.World
             {
                 _health.OnDamaged -= HandlePlayerDamaged;
                 _health.OnDied -= HandlePlayerDied;
+                _health.OnHealed -= HandlePlayerHealed;
             }
             if (_trainingEnemy != null && _trainingEnemy.HealthComp != null)
                 _trainingEnemy.HealthComp.OnDied -= HandleEnemyDefeated;

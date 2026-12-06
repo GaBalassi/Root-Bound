@@ -67,7 +67,7 @@ namespace Rootbound.Visuals
 
         private void LateUpdate()
         {
-            if (target == null) return;
+            if (target == null || Time.timeScale <= 0f) return;
 
             float facing = _playerTarget != null ? _playerTarget.Facing : 1f;
             Vector3 desired = ComputeDesiredPosition(facing * lookaheadX);

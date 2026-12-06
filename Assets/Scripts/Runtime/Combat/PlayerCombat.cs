@@ -243,7 +243,7 @@ namespace Rootbound.Combat
             }
 
             int baseDmg = weapon.ComboDamages[Mathf.Clamp(step, 0, 2)];
-            int hits = PerformHitboxSweep(attackCenter, weapon.HitboxSize, baseDmg, isCharged, isDashAtk, false, isAir, step == 2);
+            int hits = PerformHitboxSweep(attackCenter, weapon.HitboxSize, baseDmg, isCharged, isDashAtk, false, isAir, !isCharged && step == 2);
 
             if (hits > 0 && (isCharged || step == 2))
             {
@@ -262,7 +262,7 @@ namespace Rootbound.Combat
             CameraFollow2D.Instance?.Shake(0.16f, 0.14f);
 
             int baseDmg = Weapon.ComboDamages[2];
-            PerformHitboxSweep(center, new Vector2(3.2f, 1.8f), baseDmg, false, false, true, true, true);
+            PerformHitboxSweep(center, new Vector2(3.2f, 1.8f), baseDmg, false, false, true, true, false);
         }
 
         private int PerformHitboxSweep(
@@ -334,7 +334,7 @@ namespace Rootbound.Combat
 
             if (landed > 0)
             {
-                TriggerHitstop(isCharged || isFinisher ? 0.06f : 0.035f);
+                TriggerHitstop(isCharged || isPlunge || isFinisher ? 0.06f : 0.035f);
                 if (isFinisher && _player.Modifiers.healingSapOnCombo && _healingSapCooldown <= 0f && _health != null)
                 {
                     _healingSapCooldown = 4f;

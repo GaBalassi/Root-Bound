@@ -17,6 +17,7 @@ namespace Rootbound.World
         [SerializeField] private Vector2[] coinPositions = new Vector2[0];
         [SerializeField] private Vector2[] seedPositions = new Vector2[0];
         [SerializeField] private Vector2[] chestPositions = new Vector2[0];
+        [SerializeField] private bool[] relicChestFlags = new bool[0];
         private readonly List<TreasureChest> _chests = new List<TreasureChest>();
         private IPlayerInput _input;
 
@@ -26,7 +27,7 @@ namespace Rootbound.World
         public TreasureChest NearestChest { get; private set; }
 
         public void Configure(RootboundArtLibrary art, PlayerController2D controller, Text status,
-            Vector2[] coins, Vector2[] seeds, Text prompt, Vector2[] chests)
+            Vector2[] coins, Vector2[] seeds, Text prompt, Vector2[] chests, bool[] relicFlags)
         {
             artLibrary = art;
             player = controller;
@@ -35,6 +36,7 @@ namespace Rootbound.World
             seedPositions = seeds;
             interactionPrompt = prompt;
             chestPositions = chests;
+            relicChestFlags = relicFlags;
         }
 
         private void OnEnable() => EnemyBase.OnAnyEnemyDefeated += HandleEnemyDefeated;
@@ -66,11 +68,13 @@ namespace Rootbound.World
                 }
             }
             if (interactionPrompt != null)
-                interactionPrompt.text = NearestChest != null ? "[E / D-pad su] Apri forziere" : string.Empty;
+                interactionPrompt.text = NearestChest == null ? string.Empty :
+                    NearestChest.GrantsRelic ? "[E / D-pad su] Apri forziere delle reliquie" : "[E / D-pad su] Apri forziere";
         }
 
         public void ResetRewards()
         {
+            GetComponent<PrototypeRelicController>()?.ResetRelics();
             foreach (var chest in _chests)
             {
                 if (chest == null) continue;
@@ -96,7 +100,8 @@ namespace Rootbound.World
                 var obj = new GameObject("TreasureChest_" + (_chests.Count + 1));
                 obj.transform.position = position;
                 var chest = obj.AddComponent<TreasureChest>();
-                chest.Initialize(artLibrary, HandleChestOpened);
+                bool grantsRelic = _chests.Count < relicChestFlags.Length && relicChestFlags[_chests.Count];
+                chest.Initialize(artLibrary, grantsRelic, HandleChestOpened);
                 _chests.Add(chest);
             }
             UpdateCurrency();
@@ -109,6 +114,7 @@ namespace Rootbound.World
                 ResourcePickup.Spawn(position, PickupKind.Coin, 1, artLibrary, HandlePickup);
             for (int i = 0; i < 2; i++)
                 ResourcePickup.Spawn(position, PickupKind.Seed, 1, artLibrary, HandlePickup);
+            if (chest.GrantsRelic) GetComponent<PrototypeRelicController>()?.OpenDraft();
         }
 
         private void HandleEnemyDefeated(EnemyBase enemy, Vector2 position, int coins, int seeds)

@@ -35,6 +35,7 @@ namespace Rootbound.Enemies
 
         private void Update()
         {
+            if (Time.timeScale <= 0f) return;
             _timer -= Time.deltaTime;
             if (!_activeHazard)
             {

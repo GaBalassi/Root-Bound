@@ -162,8 +162,10 @@ namespace Rootbound.Editor
             var promptOutline = promptObject.AddComponent<Outline>();
             promptOutline.effectColor = new Color(0.02f, 0.06f, 0.04f, 1f);
             promptOutline.effectDistance = new Vector2(1.5f, -1.5f);
-            var chests = coursePickups ? new[] { new Vector2(16.5f, 6.8f), new Vector2(27f, 5f) } : new Vector2[0];
-            controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds, prompt, chests);
+            var chests = coursePickups ? new[] { new Vector2(16.5f, 6.8f), new Vector2(27f, 5f) } : new[] { new Vector2(6f, 2f) };
+            var relicFlags = coursePickups ? new[] { false, true } : new[] { true };
+            controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds, prompt, chests, relicFlags);
+            PrototypeRelicUiBuilder.Configure(controller, art, player, canvas);
         }
 
         internal static SpriteRenderer CreateSprite(string name, Sprite sprite, Vector3 position, string sortingLayer, Transform parent)

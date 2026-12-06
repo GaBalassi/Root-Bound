@@ -78,7 +78,7 @@ namespace Rootbound.Enemies
 
         protected virtual void Update()
         {
-            if (Health == null || Health.IsDead) return;
+            if (Time.timeScale <= 0f || Health == null || Health.IsDead) return;
 
             if (PlayerTarget == null)
             {

@@ -162,15 +162,15 @@ namespace Rootbound.Tests
         }
 
         [UnityTest]
-        public IEnumerator SwitchingArenaClearsTheChestPromptAndCreatesNoDuplicateChests()
+        public IEnumerator SwitchingArenaReplacesTheChestPromptAndCreatesNoDuplicateChests()
         {
             yield return ApproachChest();
             Assert.IsNotEmpty(Prompt.text);
             yield return Press(Key.B);
             yield return new WaitForSeconds(0.15f);
-            Assert.AreEqual(0, Rewards.Chests.Count);
-            Assert.AreEqual(0, Object.FindObjectsByType<TreasureChest>(FindObjectsSortMode.None).Length);
-            Assert.AreEqual(string.Empty, Prompt.text);
+            Assert.AreEqual(1, Rewards.Chests.Count);
+            Assert.AreEqual(1, Object.FindObjectsByType<TreasureChest>(FindObjectsSortMode.None).Length);
+            StringAssert.Contains("forziere delle reliquie", Prompt.text);
             yield return Press(Key.B);
             yield return new WaitForSeconds(0.15f);
             Assert.AreEqual(2, Rewards.Chests.Count);

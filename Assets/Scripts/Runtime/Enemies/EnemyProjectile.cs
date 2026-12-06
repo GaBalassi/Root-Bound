@@ -39,6 +39,7 @@ namespace Rootbound.Enemies
 
         private void Update()
         {
+            if (Time.timeScale <= 0f) return;
             float dt = Time.deltaTime;
             _life -= dt;
             if (_life <= 0f)

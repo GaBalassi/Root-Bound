@@ -53,6 +53,7 @@ namespace Rootbound.World
             _health.Configure(10, 0.7f, player.GetComponentInChildren<SpriteRenderer>());
             _health.OnDamaged += HandlePlayerDamaged;
             _health.OnDied += HandlePlayerDied;
+            _health.OnHealed += HandlePlayerHealed;
             _combat.Initialize(player, _health, WeaponType.LamaDiRovo);
             _combat.OnWeaponChanged += HandleWeaponChanged;
             _input = player.GetComponent<IPlayerInput>();
@@ -63,17 +64,18 @@ namespace Rootbound.World
 
         private void Update()
         {
+            if ((_input != null && _input.RestartPressed) || player.Body.position.y < -6f)
+            {
+                ResetEncounter();
+                return;
+            }
+            if (GetComponent<PrototypeRelicController>()?.BlocksGameplayInput == true) return;
             var keyboard = Keyboard.current;
             var gamepad = Gamepad.current;
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                 (gamepad != null && gamepad.dpad.left.wasPressedThisFrame))
             {
                 SceneManager.LoadScene("MovementPrototype");
-                return;
-            }
-            if ((_input != null && _input.RestartPressed) || player.Body.position.y < -6f)
-            {
-                ResetEncounter();
                 return;
             }
             if (_boss != null && _boss.CurrentState != _displayedState) UpdateStatus();
@@ -143,6 +145,8 @@ namespace Rootbound.World
             UpdateStatus();
         }
 
+        private void HandlePlayerHealed(int amount, int current, int maximum) => UpdateStatus();
+
         private void HandlePlayerDied()
         {
             player.SetControlLocked(true);
@@ -205,6 +209,7 @@ namespace Rootbound.World
             {
                 _health.OnDamaged -= HandlePlayerDamaged;
                 _health.OnDied -= HandlePlayerDied;
+                _health.OnHealed -= HandlePlayerHealed;
             }
             if (_combat != null) _combat.OnWeaponChanged -= HandleWeaponChanged;
             if (_boss != null) UnsubscribeBoss();

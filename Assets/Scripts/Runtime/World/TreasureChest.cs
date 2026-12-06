@@ -18,10 +18,12 @@ namespace Rootbound.World
         private Action<TreasureChest> _onOpened;
 
         public bool IsOpened => _opened;
+        public bool GrantsRelic { get; private set; }
 
-        public void Initialize(RootboundArtLibrary art, Action<TreasureChest> onOpened)
+        public void Initialize(RootboundArtLibrary art, bool grantsRelic, Action<TreasureChest> onOpened)
         {
             _art = art;
+            GrantsRelic = grantsRelic;
             _onOpened = onOpened;
             gameObject.layer = RootboundLayers.Interactable;
 

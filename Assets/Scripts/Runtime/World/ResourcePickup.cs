@@ -57,6 +57,7 @@ namespace Rootbound.World
 
         private void Update()
         {
+            if (Time.timeScale <= 0f) return;
             if (_magnetDelay > 0f)
             {
                 _magnetDelay -= Time.deltaTime;

@@ -18,6 +18,10 @@ Monete e Semi Magici si trovano sulle piattaforme del percorso e vengono lasciat
 
 Sulle piattaforme alte del percorso ci sono due forzieri. Avvicinati e premi E o croce direzionale su: ciascuno lascia 3 Monete e 2 Semi Magici da raccogliere. Un suggerimento compare quando sei abbastanza vicino; il forziere resta aperto fino al riavvio della prova. R e il cambio di avversario ripristinano anche i forzieri.
 
+Il secondo forziere del percorso e quello vicino all'ingresso dell'arena del Guardiano offrono anche una scelta fra tre reliquie casuali. Sono disponibili Spina Velenosa (veleno sui colpi), Radice Furiosa (più danni a vita bassa), Foglia del Vento (dash più lungo, ricarica ridotta e bonus in aria), Linfa Curativa (1 HP con una combo completa, ricarica di 4 secondi) e Cuore di Quercia (+3 HP massimi e protezione, con movimento più lento).
+
+La scelta mette in pausa lo scontro. Usa 1 / 2 / 3, clicca una carta oppure scegli con il D-pad e conferma con A sul gamepad. L'interfaccia elenca le reliquie ottenute e aggiorna la vita. R riavvia anche durante la scelta; reliquie e bonus si azzerano al riavvio, al cambio di avversario e passando fra le due arene.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
@@ -36,6 +40,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Avversario: Tab o croce direzionale destra sul gamepad per scegliere il nemico successivo e ricominciare la prova. L'arma scelta viene mantenuta.
 - Arena del Guardiano / allenamento: B o croce direzionale sinistra sul gamepad.
 - Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
+- Scelta reliquia: 1 / 2 / 3 o clic sulla carta; D-pad e A sul gamepad.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti
