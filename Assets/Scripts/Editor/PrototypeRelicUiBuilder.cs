@@ -13,6 +13,7 @@ namespace Rootbound.Editor
         internal static void Configure(GameObject controller, RootboundArtLibrary art,
             PlayerController2D player, Transform canvas)
         {
+            controller.AddComponent<PrototypeMenuPause>().Configure(player);
             if (canvas.GetComponent<GraphicRaycaster>() == null) canvas.gameObject.AddComponent<GraphicRaycaster>();
             var eventSystem = new GameObject("EventSystem");
             eventSystem.AddComponent<EventSystem>();
@@ -82,7 +83,7 @@ namespace Rootbound.Editor
             backdrop.SetActive(false);
         }
 
-        private static Text Text(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
+        internal static Text Text(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Text));
             obj.transform.SetParent(parent, false);

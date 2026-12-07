@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Rootbound.Audio;
@@ -25,14 +24,13 @@ namespace Rootbound.World
         private readonly RelicInventory _inventory = new RelicInventory();
         private List<RelicDefinition> _choices = new List<RelicDefinition>();
         private HealthComponent _health;
-        private PlayerCombat _combat;
-        private Coroutine _unlockRoutine;
-        private int _closedFrame = -1;
+        private PrototypeMenuPause _pause;
+        private int _openedFrame = -1;
 
         public RelicInventory Inventory => _inventory;
         public IReadOnlyList<RelicDefinition> Choices => _choices;
         public bool IsOpen => _choices.Count > 0;
-        public bool BlocksGameplayInput => IsOpen || Time.frameCount == _closedFrame;
+        public bool BlocksGameplayInput => GetComponent<PrototypeMenuPause>().BlocksGameplayInput;
 
         public void Configure(RootboundArtLibrary art, PlayerController2D controller, GameObject panel,
             Text status, Text[] labels, Image[] icons, Button[] buttons)
@@ -60,12 +58,12 @@ namespace Rootbound.World
         private void EnsureComponents()
         {
             if (_health == null) _health = player.GetComponent<HealthComponent>();
-            if (_combat == null) _combat = player.GetComponent<PlayerCombat>();
+            if (_pause == null) _pause = GetComponent<PrototypeMenuPause>();
         }
 
         private void Update()
         {
-            if (!IsOpen || Keyboard.current == null) return;
+            if (!IsOpen || Time.frameCount == _openedFrame || Keyboard.current == null) return;
             var keyboard = Keyboard.current;
             if (keyboard.digit1Key.wasPressedThisFrame) SelectChoice(0);
             else if (keyboard.digit2Key.wasPressedThisFrame) SelectChoice(1);
@@ -75,12 +73,23 @@ namespace Rootbound.World
         public bool OpenDraft()
         {
             EnsureComponents();
-            if (IsOpen || _health.IsDead || player.IsControlLocked) return false;
+            if (IsOpen || !_pause.TryOpen(this)) return false;
+            ShowDraft();
+            return true;
+        }
+
+        public bool OpenPurchasedDraft(PrototypeMerchantController merchant)
+        {
+            EnsureComponents();
+            if (IsOpen || !_pause.Transfer(merchant, this)) return false;
+            ShowDraft();
+            return true;
+        }
+
+        private void ShowDraft()
+        {
             _choices = _inventory.DrawChoices(3, null);
-            if (_choices.Count == 0) return false;
-            _combat.ResetCombatState();
-            player.SetControlLocked(true);
-            Time.timeScale = 0f;
+            _openedFrame = Time.frameCount;
             for (int i = 0; i < _choices.Count; i++)
             {
                 var choice = _choices[i];
@@ -89,7 +98,6 @@ namespace Rootbound.World
             }
             draftPanel.SetActive(true);
             EventSystem.current?.SetSelectedGameObject(choiceButtons[0].gameObject);
-            return true;
         }
 
         public bool SelectChoice(int index)
@@ -120,7 +128,6 @@ namespace Rootbound.World
         public void ResetRelics()
         {
             EnsureComponents();
-            StopDeferredUnlock();
             if (IsOpen) CloseDraft(false);
             _inventory.Clear();
             ApplyStats(false);
@@ -129,33 +136,9 @@ namespace Rootbound.World
 
         private void CloseDraft(bool deferUnlock)
         {
-            StopDeferredUnlock();
             _choices.Clear();
-            _closedFrame = Time.frameCount;
-            Time.timeScale = 1f;
-            EventSystem.current?.SetSelectedGameObject(null);
             if (draftPanel != null) draftPanel.SetActive(false);
-            if (player == null || _health == null || _health.IsDead) return;
-            if (deferUnlock)
-            {
-                player.SetControlLocked(true);
-                _unlockRoutine = StartCoroutine(UnlockAfterInputFrame());
-            }
-            else player.SetControlLocked(false);
-        }
-
-        private IEnumerator UnlockAfterInputFrame()
-        {
-            yield return null;
-            if (!IsOpen && _health != null && !_health.IsDead) player.SetControlLocked(false);
-            _unlockRoutine = null;
-        }
-
-        private void StopDeferredUnlock()
-        {
-            if (_unlockRoutine == null) return;
-            StopCoroutine(_unlockRoutine);
-            _unlockRoutine = null;
+            if (_pause != null) _pause.Close(this, deferUnlock);
         }
 
         private void UpdateStatus()
@@ -167,7 +150,6 @@ namespace Rootbound.World
 
         private void OnDisable()
         {
-            StopDeferredUnlock();
             if (IsOpen) CloseDraft(false);
         }
     }

@@ -80,7 +80,7 @@ namespace Rootbound.World
                 return;
             }
 
-            if (GetComponent<PrototypeRelicController>()?.BlocksGameplayInput == true) return;
+            if (GetComponent<PrototypeMenuPause>()?.BlocksGameplayInput == true) return;
             var keyboard = Keyboard.current;
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.dpad.left.wasPressedThisFrame))

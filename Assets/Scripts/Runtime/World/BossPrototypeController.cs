@@ -69,7 +69,7 @@ namespace Rootbound.World
                 ResetEncounter();
                 return;
             }
-            if (GetComponent<PrototypeRelicController>()?.BlocksGameplayInput == true) return;
+            if (GetComponent<PrototypeMenuPause>()?.BlocksGameplayInput == true) return;
             var keyboard = Keyboard.current;
             var gamepad = Gamepad.current;
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||

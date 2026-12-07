@@ -22,6 +22,8 @@ Il secondo forziere del percorso e quello vicino all'ingresso dell'arena del Gua
 
 La scelta mette in pausa lo scontro. Usa 1 / 2 / 3, clicca una carta oppure scegli con il D-pad e conferma con A sul gamepad. L'interfaccia elenca le reliquie ottenute e aggiorna la vita. R riavvia anche durante la scelta; reliquie e bonus si azzerano al riavvio, al cambio di avversario e passando fra le due arene.
 
+Nel percorso si trova anche il Mercante della Foresta, dopo il totem e prima della parete dell'arena. Con E o D-pad su puoi aprire il negozio: cura di 4 HP per 6 monete, una scelta fra tre reliquie per 12 monete oppure 4 Semi Magici per 10 monete. La cura si può acquistare solo se manca vita. Durante il negozio la prova è in pausa; usa 1 / 2 / 3 per comprare, 4 per tornare al percorso, oppure mouse e gamepad. Esc o B sul gamepad chiudono il negozio. Acquisti e reliquie valgono per la prova corrente e si azzerano con R o cambiando arena.
+
 ## Apertura
 
 Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
@@ -41,6 +43,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Arena del Guardiano / allenamento: B o croce direzionale sinistra sul gamepad.
 - Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
 - Scelta reliquia: 1 / 2 / 3 o clic sulla carta; D-pad e A sul gamepad.
+- Mercante: E o D-pad su vicino al personaggio; 1 / 2 / 3 per gli acquisti, 4 o Esc per uscire; D-pad e A per scegliere, B per uscire sul gamepad.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti

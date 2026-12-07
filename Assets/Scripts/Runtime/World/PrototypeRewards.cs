@@ -18,6 +18,7 @@ namespace Rootbound.World
         [SerializeField] private Vector2[] seedPositions = new Vector2[0];
         [SerializeField] private Vector2[] chestPositions = new Vector2[0];
         [SerializeField] private bool[] relicChestFlags = new bool[0];
+        [SerializeField] private InteractableStation merchantStation;
         private readonly List<TreasureChest> _chests = new List<TreasureChest>();
         private IPlayerInput _input;
 
@@ -25,6 +26,22 @@ namespace Rootbound.World
         public int Seeds { get; private set; }
         public IReadOnlyList<TreasureChest> Chests => _chests;
         public TreasureChest NearestChest { get; private set; }
+        public void ConfigureMerchant(InteractableStation station) => merchantStation = station;
+
+        public bool TrySpendCoins(int amount)
+        {
+            if (amount <= 0 || Coins < amount) return false;
+            Coins -= amount;
+            UpdateCurrency();
+            return true;
+        }
+
+        public void AddSeeds(int amount)
+        {
+            if (amount <= 0) return;
+            Seeds += amount;
+            UpdateCurrency();
+        }
 
         public void Configure(RootboundArtLibrary art, PlayerController2D controller, Text status,
             Vector2[] coins, Vector2[] seeds, Text prompt, Vector2[] chests, bool[] relicFlags)
@@ -50,6 +67,7 @@ namespace Rootbound.World
         private void Update()
         {
             NearestChest = null;
+            bool nearMerchant = false;
             if (player != null && !player.IsControlLocked && !player.GetComponent<HealthComponent>().IsDead)
             {
                 float nearestDistance = 2.2f * 2.2f;
@@ -61,19 +79,28 @@ namespace Rootbound.World
                     nearestDistance = distance;
                     NearestChest = chest;
                 }
+                nearMerchant = merchantStation != null && merchantStation.gameObject.activeInHierarchy &&
+                    Vector2.Distance(player.transform.position, merchantStation.transform.position) <= 2.6f;
                 if (NearestChest != null && _input != null && _input.InteractPressed)
                 {
                     NearestChest.TryOpen();
                     NearestChest = null;
                 }
+                else if (nearMerchant && _input != null && _input.InteractPressed)
+                {
+                    merchantStation.Interact();
+                    nearMerchant = false;
+                }
             }
             if (interactionPrompt != null)
-                interactionPrompt.text = NearestChest == null ? string.Empty :
-                    NearestChest.GrantsRelic ? "[E / D-pad su] Apri forziere delle reliquie" : "[E / D-pad su] Apri forziere";
+                interactionPrompt.text = NearestChest != null ?
+                    (NearestChest.GrantsRelic ? "[E / D-pad su] Apri forziere delle reliquie" : "[E / D-pad su] Apri forziere") :
+                    nearMerchant ? merchantStation.PromptText : string.Empty;
         }
 
         public void ResetRewards()
         {
+            GetComponent<PrototypeMerchantController>()?.ResetShop();
             GetComponent<PrototypeRelicController>()?.ResetRelics();
             foreach (var chest in _chests)
             {

@@ -166,6 +166,8 @@ namespace Rootbound.Editor
             var relicFlags = coursePickups ? new[] { false, true } : new[] { true };
             controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds, prompt, chests, relicFlags);
             PrototypeRelicUiBuilder.Configure(controller, art, player, canvas);
+            if (coursePickups)
+                controller.GetComponent<PrototypeRewards>().ConfigureMerchant(PrototypeMerchantUiBuilder.Configure(controller, art, player, canvas));
         }
 
         internal static SpriteRenderer CreateSprite(string name, Sprite sprite, Vector3 position, string sortingLayer, Transform parent)
