@@ -37,6 +37,7 @@ namespace Rootbound.Editor
             CreateBlock("RightBoundary", new Rect(44f, 0f, 1f, 16f), art.stoneWallTile, terrain);
             CreateBlock("WallJump", new Rect(34f, 2f, 1.5f, 6f), art.stoneWallTile, terrain);
             CreateBlock("RaisedGround", new Rect(38f, 2f, 6f, 2f), art.dirtTiles[1], terrain);
+            CreateThorns(new Rect(21f, 2f, 2f, 0.75f), art, terrain);
             CreatePlatform("Platform_Low", new Rect(7f, 4.2f, 5f, 0.4f), art.woodPlatformTile, terrain);
             CreatePlatform("Platform_High", new Rect(15f, 6.4f, 5f, 0.4f), art.woodPlatformTile, terrain);
             CreatePlatform("Platform_Return", new Rect(24f, 4.6f, 6f, 0.4f), art.woodPlatformTile, terrain);
@@ -211,6 +212,23 @@ namespace Rootbound.Editor
             return obj;
         }
 
+        private static void CreateThorns(Rect bounds, RootboundArtLibrary art, Transform parent)
+        {
+            var thorns = new GameObject("Thorns");
+            thorns.transform.SetParent(parent, false);
+            thorns.transform.position = new Vector3(bounds.center.x, bounds.yMin, 0f);
+            thorns.AddComponent<HazardSpikes>().Initialize(bounds.size);
+            var sprite = art.thornsHazardTile;
+            float tileWidth = sprite.bounds.size.x;
+            for (float x = bounds.xMin; x < bounds.xMax; x += tileWidth)
+            {
+                var tile = CreateSprite("Thorn", sprite,
+                    new Vector3(x + tileWidth * 0.5f, bounds.yMin - sprite.bounds.min.y, 0f),
+                    RootboundLayers.SortProps, thorns.transform);
+                tile.sortingOrder = 4;
+            }
+        }
+
         private static Text CreateInstructions(Camera camera)
         {
             var obj = new GameObject("Instructions", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -229,7 +247,7 @@ namespace Rootbound.Editor
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(20f, -20f);
-            rect.sizeDelta = new Vector2(620f, 232f);
+            rect.sizeDelta = new Vector2(620f, 258f);
             panel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.88f);
             var label = new GameObject("Controls", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(panel.transform, false);
@@ -242,7 +260,7 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: apri i forzieri vicini";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: forzieri e mercante\nSpine a terra: superale con salto, dash o radici";
             text.raycastTarget = false;
             var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
             statusObject.transform.SetParent(obj.transform, false);

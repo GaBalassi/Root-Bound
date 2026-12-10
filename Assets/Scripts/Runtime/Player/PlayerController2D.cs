@@ -252,7 +252,7 @@ namespace Rootbound.Player
             }
 
             // Altezza variabile al rilascio del salto
-            if (!_input.JumpHeld && _rb.linearVelocity.y > 0f && !_isRootPulling && _dashTimer <= 0f)
+            if (!_input.JumpHeld && _rb.linearVelocity.y > 0f && !_isRootPulling && _dashTimer <= 0f && _hurtVisualTimer <= 0f)
             {
                 _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _rb.linearVelocity.y * config.jumpCutMultiplier);
             }
