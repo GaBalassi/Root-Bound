@@ -19,6 +19,7 @@ namespace Rootbound.World
         [SerializeField] private Vector2[] chestPositions = new Vector2[0];
         [SerializeField] private bool[] relicChestFlags = new bool[0];
         [SerializeField] private InteractableStation merchantStation;
+        [SerializeField] private bool roomMode;
         private readonly List<TreasureChest> _chests = new List<TreasureChest>();
         private IPlayerInput _input;
 
@@ -27,6 +28,16 @@ namespace Rootbound.World
         public IReadOnlyList<TreasureChest> Chests => _chests;
         public TreasureChest NearestChest { get; private set; }
         public void ConfigureMerchant(InteractableStation station) => merchantStation = station;
+        public void ConfigureRoomMode() => roomMode = true;
+
+        public void SetRoomContent(IReadOnlyList<TreasureChest> chests, InteractableStation merchant)
+        {
+            _chests.Clear();
+            _chests.AddRange(chests);
+            merchantStation = merchant;
+            NearestChest = null;
+            interactionPrompt.text = string.Empty;
+        }
 
         public bool TrySpendCoins(int amount)
         {
@@ -61,7 +72,8 @@ namespace Rootbound.World
         private void Start()
         {
             _input = player.GetComponent<IPlayerInput>();
-            ResetRewards();
+            if (!roomMode) ResetRewards();
+            else UpdateCurrency();
         }
 
         private void Update()
@@ -111,12 +123,7 @@ namespace Rootbound.World
             _chests.Clear();
             NearestChest = null;
             if (interactionPrompt != null) interactionPrompt.text = string.Empty;
-            foreach (var pickup in FindObjectsByType<ResourcePickup>(FindObjectsSortMode.None))
-            {
-                if (pickup.gameObject.scene != gameObject.scene) continue;
-                pickup.gameObject.SetActive(false);
-                Destroy(pickup.gameObject);
-            }
+            ClearRoomPickups();
             Coins = Seeds = 0;
             foreach (var position in coinPositions)
                 ResourcePickup.Spawn(position, PickupKind.Coin, 1, artLibrary, HandlePickup);
@@ -134,7 +141,17 @@ namespace Rootbound.World
             UpdateCurrency();
         }
 
-        private void HandleChestOpened(TreasureChest chest)
+        public void ClearRoomPickups()
+        {
+            foreach (var pickup in FindObjectsByType<ResourcePickup>(FindObjectsSortMode.None))
+            {
+                if (pickup.gameObject.scene != gameObject.scene) continue;
+                pickup.gameObject.SetActive(false);
+                Destroy(pickup.gameObject);
+            }
+        }
+
+        public void HandleChestOpened(TreasureChest chest)
         {
             Vector2 position = (Vector2)chest.transform.position + Vector2.up * 0.7f;
             for (int i = 0; i < 3; i++)

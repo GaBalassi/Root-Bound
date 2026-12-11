@@ -26,9 +26,17 @@ La scelta mette in pausa lo scontro. Usa 1 / 2 / 3, clicca una carta oppure sceg
 
 Nel percorso si trova anche il Mercante della Foresta, dopo il totem e prima della parete dell'arena. Con E o D-pad su puoi aprire il negozio: cura di 4 HP per 6 monete, una scelta fra tre reliquie per 12 monete oppure 4 Semi Magici per 10 monete. La cura si può acquistare solo se manca vita. Durante il negozio la prova è in pausa; usa 1 / 2 / 3 per comprare, 4 per tornare al percorso, oppure mouse e gamepad. Esc o B sul gamepad chiudono il negozio. Acquisti e reliquie valgono per la prova corrente e si azzerano con R o cambiando arena.
 
+## Foresta Antica
+
+Con N o Start dal percorso di allenamento si entra nella Foresta Antica. La run attraversa cinque stanze: Radura d'Ingresso, Sentiero delle Chiome oppure Tana Corrotta, Radura del Mercante oppure Fossa delle Spine, Bosco Profondo e Altare del Guardiano. I bivi offrono percorsi diversi; il seme mostrato nell'interfaccia determina le variazioni nelle posizioni dei nemici.
+
+Le uscite si aprono quando tutti i nemici della stanza sono stati sconfitti. Avvicinati a una porta e premi E o D-pad su per scegliere il percorso. La Tana Corrotta offre una reliquia aggiuntiva alla vittoria. Nella Fossa delle Spine, le radici permettono di attivare un ponte verso il forziere. Il mercante usa le monete raccolte nella run.
+
+Vita, arma, monete, Semi Magici e reliquie si conservano passando da una stanza all'altra. Raccogli le risorse prima di uscire: quelle lasciate a terra scompaiono al cambio di stanza. Sconfiggere il Guardiano completa la run. R ricomincia dalla Radura d'Ingresso con vita piena, portafoglio e reliquie azzerati, mantenendo l'arma scelta; B o D-pad sinistra torna all'allenamento. La run corrente non viene salvata su disco.
+
 ## Apertura
 
-Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play.
+Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play. È possibile aprire direttamente anche `Assets/Scenes/ForestRun.unity`.
 
 Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, per evitare problemi di importazione dei pacchetti.
 
@@ -42,6 +50,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Attacco: J / Z o clic sinistro; tasto Ovest sul gamepad. Tieni premuto per caricare; in aria, premi Giù e attacca per la picchiata.
 - Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad.
 - Avversario: Tab o croce direzionale destra sul gamepad per scegliere il nemico successivo e ricominciare la prova. L'arma scelta viene mantenuta.
+- Foresta Antica: N o Start dal percorso di allenamento; E o D-pad su per le uscite. B o D-pad sinistra torna all’allenamento.
 - Arena del Guardiano / allenamento: B o croce direzionale sinistra sul gamepad.
 - Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
 - Scelta reliquia: 1 / 2 / 3 o clic sulla carta; D-pad e A sul gamepad.
@@ -50,7 +59,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 
 ## Strumenti
 
-Il comando `Rootbound > Build Movement Prototype` ricostruisce entrambe le scene di prova. `Rootbound > Build Boss Prototype` ricostruisce solo l'arena del Guardiano. Le scene sono incluse nelle impostazioni di build. I test EditMode e PlayMode sono disponibili nel Test Runner di Unity.
+Il comando `Rootbound > Build Movement Prototype` ricostruisce le due scene di prova e la Foresta Antica. `Rootbound > Build Forest Run` ricostruisce soltanto la scena della run. `Rootbound > Build Boss Prototype` ricostruisce solo l'arena del Guardiano. Le scene sono incluse nelle impostazioni di build. I test EditMode e PlayMode sono disponibili nel Test Runner di Unity.
 
 ## Versionamento
 

@@ -82,6 +82,12 @@ namespace Rootbound.World
 
             if (GetComponent<PrototypeMenuPause>()?.BlocksGameplayInput == true) return;
             var keyboard = Keyboard.current;
+            if ((keyboard != null && keyboard.nKey.wasPressedThisFrame) ||
+                (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame))
+            {
+                SceneManager.LoadScene("ForestRun");
+                return;
+            }
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.dpad.left.wasPressedThisFrame))
             {

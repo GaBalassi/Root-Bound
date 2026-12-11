@@ -84,11 +84,7 @@ namespace Rootbound.Editor
             controller.Configure(art, player, camera.GetComponent<CameraFollow2D>(), anchors, status, bossLabel, image);
             MovementPrototypeSceneBuilder.ConfigureRewards(controller.gameObject, art, player, canvas.transform, false);
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(MovementPrototypeSceneBuilder.ScenePath, true),
-                new EditorBuildSettingsScene(ScenePath, true)
-            };
+            ForestRunSceneBuilder.RegisterScenes();
             AssetDatabase.SaveAssets();
         }
 

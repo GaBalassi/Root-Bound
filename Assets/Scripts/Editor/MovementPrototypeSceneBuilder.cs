@@ -71,6 +71,7 @@ namespace Rootbound.Editor
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             BossPrototypeSceneBuilder.Build();
+            ForestRunSceneBuilder.Build();
             EditorSceneManager.OpenScene(ScenePath);
             AssetDatabase.SaveAssets();
         }
@@ -121,7 +122,7 @@ namespace Rootbound.Editor
         }
 
         internal static void ConfigureRewards(GameObject controller, RootboundArtLibrary art,
-            PlayerController2D player, Transform canvas, bool coursePickups)
+            PlayerController2D player, Transform canvas, bool coursePickups, bool managedRooms = false)
         {
             var panel = new GameObject("CurrencyPanel", typeof(RectTransform), typeof(Image));
             panel.transform.SetParent(canvas, false);
@@ -165,9 +166,11 @@ namespace Rootbound.Editor
             promptOutline.effectDistance = new Vector2(1.5f, -1.5f);
             var chests = coursePickups ? new[] { new Vector2(16.5f, 6.8f), new Vector2(27f, 5f) } : new[] { new Vector2(6f, 2f) };
             var relicFlags = coursePickups ? new[] { false, true } : new[] { true };
+            if (managedRooms) { chests = new Vector2[0]; relicFlags = new bool[0]; }
             controller.AddComponent<PrototypeRewards>().Configure(art, player, text, coins, seeds, prompt, chests, relicFlags);
+            if (managedRooms) controller.GetComponent<PrototypeRewards>().ConfigureRoomMode();
             PrototypeRelicUiBuilder.Configure(controller, art, player, canvas);
-            if (coursePickups)
+            if (coursePickups || managedRooms)
                 controller.GetComponent<PrototypeRewards>().ConfigureMerchant(PrototypeMerchantUiBuilder.Configure(controller, art, player, canvas));
         }
 
@@ -247,7 +250,7 @@ namespace Rootbound.Editor
             rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
             rect.pivot = new Vector2(0f, 1f);
             rect.anchoredPosition = new Vector2(20f, -20f);
-            rect.sizeDelta = new Vector2(620f, 258f);
+            rect.sizeDelta = new Vector2(620f, 284f);
             panel.GetComponent<Image>().color = new Color(0.02f, 0.07f, 0.06f, 0.88f);
             var label = new GameObject("Controls", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(panel.transform, false);
@@ -260,7 +263,7 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: forzieri e mercante\nSpine a terra: superale con salto, dash o radici";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: forzieri e mercante\nSpine a terra: superale con salto, dash o radici\nN / Start: percorso della Foresta Antica";
             text.raycastTarget = false;
             var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
             statusObject.transform.SetParent(obj.transform, false);
