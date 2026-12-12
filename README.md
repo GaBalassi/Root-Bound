@@ -34,9 +34,15 @@ Le uscite si aprono quando tutti i nemici della stanza sono stati sconfitti. Avv
 
 Vita, arma, monete, Semi Magici e reliquie si conservano passando da una stanza all'altra. Raccogli le risorse prima di uscire: quelle lasciate a terra scompaiono al cambio di stanza. Sconfiggere il Guardiano completa la run. R ricomincia dalla Radura d'Ingresso con vita piena, portafoglio e reliquie azzerati, mantenendo l'arma scelta; B o D-pad sinistra torna all'allenamento. La run corrente non viene salvata su disco.
 
+## Menu principale
+
+Il menu iniziale permette di avviare una nuova run nella Foresta Antica, entrare nell'allenamento, consultare i comandi e uscire dal gioco. Usa il mouse oppure frecce / D-pad e Invio / tasto Sud. La schermata dei comandi comprende tastiera, mouse e gamepad; si chiude con il pulsante Chiudi, Esc o tasto Est.
+
+Dall'allenamento, M o Select riporta al menu principale. Dalla foresta o dall'arena del Guardiano si può prima tornare all'allenamento con B o D-pad sinistra. Il ritorno al menu termina la prova corrente. Il pulsante Esci chiude l'applicazione; nell'Editor termina la modalità Play.
+
 ## Apertura
 
-Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MovementPrototype.unity` e premere Play. È possibile aprire direttamente anche `Assets/Scenes/ForestRun.unity`.
+Aggiungere questa cartella a Unity Hub e aprirla con Unity 6000.6.2f1. Attendere il completamento dell'importazione dei pacchetti, aprire `Assets/Scenes/MainMenu.unity` e premere Play. Sono disponibili anche le scene dirette `Assets/Scenes/MovementPrototype.unity`, `Assets/Scenes/BossPrototype.unity` e `Assets/Scenes/ForestRun.unity`.
 
 Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, per evitare problemi di importazione dei pacchetti.
 
@@ -55,11 +61,12 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
 - Scelta reliquia: 1 / 2 / 3 o clic sulla carta; D-pad e A sul gamepad.
 - Mercante: E o D-pad su vicino al personaggio; 1 / 2 / 3 per gli acquisti, 4 o Esc per uscire; D-pad e A per scegliere, B per uscire sul gamepad.
+- Menu principale: M o Select dall’allenamento.
 - Ritorno al punto iniziale: R.
 
 ## Strumenti
 
-Il comando `Rootbound > Build Movement Prototype` ricostruisce le due scene di prova e la Foresta Antica. `Rootbound > Build Forest Run` ricostruisce soltanto la scena della run. `Rootbound > Build Boss Prototype` ricostruisce solo l'arena del Guardiano. Le scene sono incluse nelle impostazioni di build. I test EditMode e PlayMode sono disponibili nel Test Runner di Unity.
+Il comando `Rootbound > Build Movement Prototype` ricostruisce le due scene di prova, la Foresta Antica e il menu principale. `Rootbound > Build Main Menu` ricostruisce soltanto il menu. `Rootbound > Build Forest Run` ricostruisce soltanto la scena della run. `Rootbound > Build Boss Prototype` ricostruisce solo l'arena del Guardiano. Le scene sono incluse nelle impostazioni di build. I test EditMode e PlayMode sono disponibili nel Test Runner di Unity.
 
 ## Versionamento
 

@@ -82,6 +82,12 @@ namespace Rootbound.World
 
             if (GetComponent<PrototypeMenuPause>()?.BlocksGameplayInput == true) return;
             var keyboard = Keyboard.current;
+            if ((keyboard != null && keyboard.mKey.wasPressedThisFrame) ||
+                (Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame))
+            {
+                SceneManager.LoadScene("MainMenu");
+                return;
+            }
             if ((keyboard != null && keyboard.nKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame))
             {

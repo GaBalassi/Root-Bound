@@ -72,6 +72,7 @@ namespace Rootbound.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             BossPrototypeSceneBuilder.Build();
             ForestRunSceneBuilder.Build();
+            MainMenuSceneBuilder.Build();
             EditorSceneManager.OpenScene(ScenePath);
             AssetDatabase.SaveAssets();
         }
@@ -263,7 +264,7 @@ namespace Rootbound.Editor
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             text.fontSize = 20;
             text.color = new Color(0.85f, 1f, 0.87f);
-            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: forzieri e mercante\nSpine a terra: superale con salto, dash o radici\nN / Start: percorso della Foresta Antica";
+            text.text = "ROOTBOUND — Allenamento nella foresta\nA / D o frecce: movimento   ·   Spazio: salto / doppio salto\nShift: dash   ·   Salta contro i muri   ·   R: torna all'inizio\nQ / F: radici — aggancia i boccioli o attiva il totem\nJ / clic sinistro: attacco — tieni premuto per caricare\n1 / 2 / 3 o LB: arma   ·   Tab o D-pad destra: nemico\nB o D-pad sinistra: arena del Guardiano\nE o D-pad su: forzieri e mercante\nSpine a terra: superale con salto, dash o radici\nN / Start: Foresta Antica | M / Select: menu";
             text.raycastTarget = false;
             var statusObject = new GameObject("CombatStatus", typeof(RectTransform), typeof(Text));
             statusObject.transform.SetParent(obj.transform, false);

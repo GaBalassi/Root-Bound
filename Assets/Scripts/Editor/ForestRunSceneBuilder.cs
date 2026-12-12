@@ -55,11 +55,10 @@ namespace Rootbound.Editor
 
         internal static void RegisterScenes()
         {
-            var scenes = new List<EditorBuildSettingsScene>
-            {
-                new EditorBuildSettingsScene(MovementPrototypeSceneBuilder.ScenePath, true),
-                new EditorBuildSettingsScene(BossPrototypeSceneBuilder.ScenePath, true)
-            };
+            var scenes = new List<EditorBuildSettingsScene>();
+            if (File.Exists(MainMenuSceneBuilder.ScenePath)) scenes.Add(new EditorBuildSettingsScene(MainMenuSceneBuilder.ScenePath, true));
+            scenes.Add(new EditorBuildSettingsScene(MovementPrototypeSceneBuilder.ScenePath, true));
+            scenes.Add(new EditorBuildSettingsScene(BossPrototypeSceneBuilder.ScenePath, true));
             if (File.Exists(ScenePath)) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
