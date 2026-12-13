@@ -107,6 +107,11 @@ namespace Rootbound.World
             if (_pause.BlocksGameplayInput) return;
             var keyboard = Keyboard.current;
             var gamepad = Gamepad.current;
+            if (_input.VillagePressed || (gamepad != null && gamepad.selectButton.wasPressedThisFrame))
+            {
+                SceneManager.LoadScene("Village");
+                return;
+            }
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                 (gamepad != null && gamepad.dpad.left.wasPressedThisFrame))
             {

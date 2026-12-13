@@ -72,7 +72,7 @@ namespace Rootbound.Tests
             Assert.AreEqual("Assets/Scenes/MainMenu.unity", SceneUtility.GetScenePathByBuildIndex(0));
             Assert.IsFalse(Menu.IsControlsOpen);
             Assert.AreEqual("Avvia Nuova Run", SelectedLabel());
-            Assert.AreEqual(4, Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Length);
+            Assert.AreEqual(5, Object.FindObjectsByType<Button>(FindObjectsSortMode.None).Length);
             Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length);
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
                 foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
@@ -144,6 +144,8 @@ namespace Rootbound.Tests
             yield return null;
             yield return Pad(GamepadButton.DpadDown);
             Assert.AreEqual("Allenamento", SelectedLabel());
+            yield return Pad(GamepadButton.DpadDown);
+            Assert.AreEqual("Villaggio della Radura", SelectedLabel());
             yield return Pad(GamepadButton.DpadDown);
             Assert.AreEqual("Comandi", SelectedLabel());
             yield return Pad(GamepadButton.South);

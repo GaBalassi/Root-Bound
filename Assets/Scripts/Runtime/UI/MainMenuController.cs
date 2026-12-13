@@ -55,12 +55,13 @@ namespace Rootbound.UI
             CreateText(root.transform, "Cinque stanze, percorsi alternativi e il Guardiano delle Radici", 18,
                 new Vector2(0.5f, 1f), new Vector2(0f, -215f), new Vector2(1000f, 34f)).color = new Color(1f, 0.88f, 0.45f);
 
-            _home = Panel("MenuHome", root.transform, new Vector2(480f, 340f), new Vector2(0f, -80f));
-            var run = CreateButton(_home.transform, "Avvia Nuova Run", new Vector2(0f, 100f), () => LoadScene("ForestRun"));
-            var training = CreateButton(_home.transform, "Allenamento", new Vector2(0f, 34f), () => LoadScene("MovementPrototype"));
-            _commandsButton = CreateButton(_home.transform, "Comandi", new Vector2(0f, -32f), OpenControls);
-            var quit = CreateButton(_home.transform, "Esci", new Vector2(0f, -98f), QuitGame);
-            var buttons = new[] { run, training, _commandsButton, quit };
+            _home = Panel("MenuHome", root.transform, new Vector2(480f, 406f), new Vector2(0f, -70f));
+            var run = CreateButton(_home.transform, "Avvia Nuova Run", new Vector2(0f, 132f), () => LoadScene("ForestRun"));
+            var training = CreateButton(_home.transform, "Allenamento", new Vector2(0f, 66f), () => LoadScene("MovementPrototype"));
+            var village = CreateButton(_home.transform, "Villaggio della Radura", Vector2.zero, () => LoadScene("Village"));
+            _commandsButton = CreateButton(_home.transform, "Comandi", new Vector2(0f, -66f), OpenControls);
+            var quit = CreateButton(_home.transform, "Esci", new Vector2(0f, -132f), QuitGame);
+            var buttons = new[] { run, training, village, _commandsButton, quit };
             for (int i = 0; i < buttons.Length; i++)
                 buttons[i].navigation = new Navigation
                 {
@@ -86,8 +87,8 @@ namespace Rootbound.UI
             CreateText(_controls.transform, "COMANDI DI GIOCO", 32, new Vector2(0.5f, 1f), new Vector2(0f, -66f), new Vector2(1000f, 50f));
             CreateText(_controls.transform, "TASTIERA E MOUSE", 23, Vector2.one * 0.5f, new Vector2(-280f, 180f), new Vector2(510f, 40f));
             CreateText(_controls.transform, "GAMEPAD", 23, Vector2.one * 0.5f, new Vector2(280f, 180f), new Vector2(510f, 40f));
-            string keyboard = "Movimento: A / D o frecce\nSalto e doppio salto: Spazio / W\nWall jump: salta contro una parete\nDash: Shift / tasto destro\nAttacco: J / Z / clic sinistro\nCarica: tieni premuto l'attacco\nPicchiata: Giù + attacco in aria\nRadici: Q / F / tasto centrale\nInteragisci: E\nArma: 1 / 2 / 3\nRicomincia: R";
-            string gamepad = "Movimento: stick sinistro\nSalto e doppio salto: tasto Sud\nWall jump: muoviti verso il muro e salta\nDash: tasto Est\nAttacco: tasto Ovest\nCarica: tieni premuto l'attacco\nPicchiata: Giù + attacco in aria\nRadici: tasto Nord / RB\nInteragisci: D-pad su\nArma: LB\nCarte reliquia: D-pad e tasto Sud";
+            string keyboard = "Movimento: A / D o frecce\nSalto e doppio salto: Spazio / W\nWall jump: salta contro una parete\nDash: Shift / tasto destro\nAttacco: J / Z / clic sinistro\nCarica: tieni premuto l'attacco\nPicchiata: Giù + attacco in aria\nRadici: Q / F / tasto centrale\nInteragisci: E\nVillaggio dalla foresta: V\nArma: 1 / 2 / 3\nRicomincia: R";
+            string gamepad = "Movimento: stick sinistro\nSalto e doppio salto: tasto Sud\nWall jump: muoviti verso il muro e salta\nDash: tasto Est\nAttacco: tasto Ovest\nCarica: tieni premuto l'attacco\nPicchiata: Giù + attacco in aria\nRadici: tasto Nord / RB\nInteragisci: D-pad su\nVillaggio dalla foresta: Select\nArma: LB\nCarte reliquia: D-pad e tasto Sud";
             CreateText(_controls.transform, keyboard, 19, Vector2.one * 0.5f, new Vector2(-280f, 0f), new Vector2(510f, 330f)).alignment = TextAnchor.MiddleLeft;
             CreateText(_controls.transform, gamepad, 19, Vector2.one * 0.5f, new Vector2(280f, 0f), new Vector2(510f, 330f)).alignment = TextAnchor.MiddleLeft;
             CreateText(_controls.transform, "Allenamento: N / Start entra nella foresta · B / D-pad sinistra cambia arena o torna all'allenamento\nNell'allenamento: M / Select torna al menu · Reliquie: 1 / 2 / 3 o clic sulla carta", 17,

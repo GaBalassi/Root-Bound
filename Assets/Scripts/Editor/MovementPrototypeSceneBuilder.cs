@@ -73,6 +73,7 @@ namespace Rootbound.Editor
             BossPrototypeSceneBuilder.Build();
             ForestRunSceneBuilder.Build();
             MainMenuSceneBuilder.Build();
+            VillageSceneBuilder.Build();
             EditorSceneManager.OpenScene(ScenePath);
             AssetDatabase.SaveAssets();
         }
