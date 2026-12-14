@@ -17,6 +17,7 @@ using Object = UnityEngine.Object;
 
 namespace Rootbound.Tests
 {
+    [ProgressIsolation]
     public sealed class RelicDraftTests
     {
         private Keyboard _keyboard;

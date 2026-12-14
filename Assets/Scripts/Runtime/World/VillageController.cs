@@ -1,7 +1,9 @@
 using System.Linq;
+using System.Collections.Generic;
 using Rootbound.Combat;
 using Rootbound.Core;
 using Rootbound.Player;
+using Rootbound.Roguelite;
 using Rootbound.Visuals;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -25,6 +27,7 @@ namespace Rootbound.World
         private PrototypeMenuPause _pause;
         private HealthComponent _health;
         private PlayerCombat _combat;
+        private readonly List<InteractableStation> _stations = new List<InteractableStation>();
         private readonly Vector2 _spawnPoint = new Vector2(3f, 2.1f);
         public bool IsDialogueOpen => dialoguePanel != null && dialoguePanel.activeSelf;
         public InteractableStation Elder => elder;
@@ -53,12 +56,13 @@ namespace Rootbound.World
             _combat = player.GetComponent<PlayerCombat>();
             player.Initialize(artLibrary);
             player.GetComponent<RootPowerController>().Initialize(player, artLibrary);
-            _health.Configure(10, 0.7f, player.GetComponentInChildren<SpriteRenderer>());
+            RefreshPermanentStats();
             _combat.Initialize(player, _health, WeaponType.LamaDiRovo);
             elder.Initialize("Anziano della Foresta", "[E / D-pad su] Parla con l'Anziano", OpenElderDialogue);
             portal.Initialize("Portale della Foresta Antica", "[E / D-pad su] Entra nella Foresta Antica", EnterForest);
             elder.GetComponent<SpriteSheetAnimator>().PlayLoop(artLibrary.elderNpcFrames, 4f);
             portal.GetComponent<SpriteSheetAnimator>().PlayLoop(artLibrary.portalFrames, 7f);
+            _stations.AddRange(FindObjectsByType<InteractableStation>(FindObjectsSortMode.None));
             foreach (var anchor in FindObjectsByType<RootAnchor>(FindObjectsSortMode.None)) anchor.Initialize(artLibrary);
             closeButton.onClick.AddListener(() => CloseDialogue(true));
             dialoguePanel.SetActive(false);
@@ -70,6 +74,7 @@ namespace Rootbound.World
         {
             if (_input.RestartPressed || player.Body.position.y < -6f)
             {
+                GetComponent<VillageProgressionController>()?.Close(false);
                 ResetPosition();
                 return;
             }
@@ -79,14 +84,18 @@ namespace Rootbound.World
                     CloseDialogue(true);
                 return;
             }
-            if (_pause.BlocksGameplayInput) return;
+            if (_pause.BlocksGameplayInput)
+            {
+                contextPrompt.text = string.Empty;
+                return;
+            }
             if ((Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.selectButton.wasPressedThisFrame))
             {
                 SceneManager.LoadScene("MainMenu");
                 return;
             }
-            var nearest = new[] { elder, portal }.Where(s => s != null && s.gameObject.activeInHierarchy)
+            var nearest = _stations.Where(s => s != null && s.gameObject.activeInHierarchy)
                 .OrderBy(s => Vector2.Distance(player.transform.position + Vector3.up * 0.7f, s.transform.position)).FirstOrDefault();
             if (nearest != null && Vector2.Distance(player.transform.position + Vector3.up * 0.7f, nearest.transform.position) > 2.6f)
                 nearest = null;
@@ -119,7 +128,7 @@ namespace Rootbound.World
             if (IsDialogueOpen) CloseDialogue(false);
             _combat.ResetCombatState();
             player.ResetMotion();
-            _health.Configure(10, 0.7f, player.GetComponentInChildren<SpriteRenderer>());
+            RefreshPermanentStats();
             player.Body.position = _spawnPoint;
             player.transform.position = _spawnPoint;
             followCamera.SnapToTarget();
@@ -128,6 +137,13 @@ namespace Rootbound.World
         private void OnDisable()
         {
             if (IsDialogueOpen && _pause != null) CloseDialogue(false);
+        }
+
+        public void RefreshPermanentStats()
+        {
+            var modifiers = new RelicInventory().ComputeModifiers(MetaProgressionService.GetOrLoad());
+            player.SetModifiers(modifiers);
+            _health.Configure(10 + modifiers.bonusMaxHp, 0.7f, player.GetComponentInChildren<SpriteRenderer>());
         }
     }
 }

@@ -119,7 +119,7 @@ namespace Rootbound.World
 
         private void ApplyStats(bool healDifference)
         {
-            var modifiers = _inventory.ComputeModifiers();
+            var modifiers = _inventory.ComputeModifiers(GetComponent<ForestRunController>() != null ? MetaProgressionService.GetOrLoad() : null);
             player.SetModifiers(modifiers);
             _health.SetDamageReduction(modifiers.incomingDamageReduction);
             _health.SetMaxHp(10 + modifiers.bonusMaxHp, healDifference);

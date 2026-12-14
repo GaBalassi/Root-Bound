@@ -93,6 +93,7 @@ namespace Rootbound.Editor
             var controllerObject = new GameObject("VillageController");
             controllerObject.AddComponent<PrototypeMenuPause>().Configure(player);
             controllerObject.AddComponent<VillageController>().Configure(art, player, camera.GetComponent<CameraFollow2D>(), elder, portal, prompt, panel, closeButton);
+            VillageProgressionUiBuilder.Configure(controllerObject, art, world, canvas.transform);
             panel.SetActive(false);
             EditorSceneManager.SaveScene(scene, ScenePath);
             ForestRunSceneBuilder.RegisterScenes();

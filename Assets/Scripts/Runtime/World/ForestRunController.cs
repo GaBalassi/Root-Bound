@@ -3,6 +3,7 @@ using Rootbound.Combat;
 using Rootbound.Core;
 using Rootbound.Enemies;
 using Rootbound.Player;
+using Rootbound.Roguelite;
 using Rootbound.Visuals;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -27,6 +28,8 @@ namespace Rootbound.World
         private PrototypeMenuPause _pause;
         private PrototypeRelicController _relics;
         private PrototypeMerchantController _merchant;
+        private bool _runRecorded;
+        private int _lastCollectedSeeds;
 
         public RoomBlueprint CurrentBlueprint { get; private set; }
         public RoomBuilder Rooms => roomBuilder;
@@ -68,10 +71,13 @@ namespace Rootbound.World
 
         public void StartNewRun(int? seed = null)
         {
+            RecordCurrentRun();
             _combat.ResetCombatState();
             player.ResetMotion();
-            _health.Configure(10, 0.7f, player.GetComponentInChildren<SpriteRenderer>());
+            _health.Configure(MetaProgressionService.GetBaseMaxHp(), 0.7f, player.GetComponentInChildren<SpriteRenderer>());
             _rewards.ResetRewards();
+            _runRecorded = false;
+            _lastCollectedSeeds = 0;
             Seed = seed ?? Random.Range(1000, 999999);
             IsVictorious = false;
             LoadStage(1, RoomType.Entrance);
@@ -98,6 +104,7 @@ namespace Rootbound.World
 
         private void Update()
         {
+            _lastCollectedSeeds = _rewards.Seeds;
             if (_input.RestartPressed || player.Body.position.y < -6f)
             {
                 StartNewRun();
@@ -109,12 +116,14 @@ namespace Rootbound.World
             var gamepad = Gamepad.current;
             if (_input.VillagePressed || (gamepad != null && gamepad.selectButton.wasPressedThisFrame))
             {
+                RecordCurrentRun();
                 SceneManager.LoadScene("Village");
                 return;
             }
             if ((keyboard != null && keyboard.bKey.wasPressedThisFrame) ||
                 (gamepad != null && gamepad.dpad.left.wasPressedThisFrame))
             {
+                RecordCurrentRun();
                 SceneManager.LoadScene("MovementPrototype");
                 return;
             }
@@ -179,6 +188,7 @@ namespace Rootbound.World
 
         private void HandlePlayerDied()
         {
+            RecordCurrentRun();
             player.SetControlLocked(true);
             foreach (var enemy in roomBuilder.SpawnedEnemies)
                 if (enemy != null) enemy.gameObject.SetActive(false);
@@ -199,8 +209,19 @@ namespace Rootbound.World
                 objective + boss + $"\nSeme: {Seed}";
         }
 
+        private void RecordCurrentRun()
+        {
+            if (CurrentBlueprint == null || _runRecorded) return;
+            int seeds = _rewards != null ? _rewards.Seeds : _lastCollectedSeeds;
+            MetaProgressionService.RecordRunCompleted(seeds, CurrentBlueprint.StageIndex, IsVictorious);
+            _runRecorded = true;
+        }
+
+        private void OnApplicationQuit() => RecordCurrentRun();
+
         private void OnDestroy()
         {
+            RecordCurrentRun();
             if (_health == null) return;
             _health.OnDamaged -= HandlePlayerDamaged;
             _health.OnDied -= HandlePlayerDied;

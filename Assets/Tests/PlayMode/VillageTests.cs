@@ -16,6 +16,7 @@ using Object = UnityEngine.Object;
 
 namespace Rootbound.Tests
 {
+    [ProgressIsolation]
     public sealed class VillageTests
     {
         private Keyboard _keyboard;

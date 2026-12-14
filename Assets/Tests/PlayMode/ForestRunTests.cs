@@ -14,6 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace Rootbound.Tests
 {
+    [ProgressIsolation]
     public sealed class ForestRunTests
     {
         private Keyboard _keyboard;

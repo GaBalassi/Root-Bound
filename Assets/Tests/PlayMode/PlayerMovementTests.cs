@@ -8,6 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace Rootbound.Tests
 {
+    [ProgressIsolation]
     public sealed class PlayerMovementTests
     {
         private sealed class TestInput : IPlayerInput

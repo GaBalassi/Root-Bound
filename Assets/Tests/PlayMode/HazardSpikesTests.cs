@@ -14,6 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace Rootbound.Tests
 {
+    [ProgressIsolation]
     public sealed class HazardSpikesTests
     {
         private Keyboard _keyboard;

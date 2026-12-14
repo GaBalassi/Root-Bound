@@ -120,9 +120,18 @@ namespace Rootbound.Roguelite
             return pool.GetRange(0, take);
         }
 
-        public PlayerStatsModifiers ComputeModifiers()
+        public PlayerStatsModifiers ComputeModifiers(MetaSaveData meta = null)
         {
             var mods = PlayerStatsModifiers.Default;
+            if (meta != null)
+            {
+                mods.bonusMaxHp += meta.vitalityLevel * 2;
+                mods.damageMultiplier *= 1f + meta.strengthLevel * 0.15f;
+                float cooldown = 1f - meta.agilityLevel * 0.15f;
+                mods.dashCooldownMultiplier *= cooldown;
+                mods.rootCooldownMultiplier *= cooldown;
+                mods.currencyMultiplier *= 1f + meta.harvestLevel * 0.25f;
+            }
 
             for (int i = 0; i < _owned.Count; i++)
             {

@@ -38,7 +38,15 @@ Vita, arma, monete, Semi Magici e reliquie si conservano passando da una stanza 
 
 Dal menu principale si può entrare nel Villaggio della Radura, un rifugio senza nemici. L'Anziano della Foresta offre indicazioni sul Potere delle Radici e sul percorso; avvicinati e premi E o D-pad su per parlargli. Il dialogo mette in pausa la scena e si chiude con il pulsante Chiudi, Esc o tasto Est sul gamepad. Il ponte e le ancore permettono di provare movimento e radici.
 
-Il portale sulla destra avvia una nuova run nella Foresta Antica. Durante la run, V o Select torna al villaggio, anche dopo una sconfitta. Il ritorno termina la run: monete, Semi Magici e reliquie della partita non vengono conservati. Nel villaggio, R riposiziona il personaggio all'ingresso e M o Select riporta al menu principale.
+Il portale sulla destra avvia una nuova run nella Foresta Antica. Durante la run, V o Select torna al villaggio, anche dopo una sconfitta. Il ritorno termina la run: i Semi Magici raccolti vengono depositati nella riserva permanente, mentre monete e reliquie della partita si azzerano. Nel villaggio, R riposiziona il personaggio all'ingresso e M o Select riporta al menu principale.
+
+## Semi Magici e potenziamenti permanenti
+
+I Semi Magici raccolti nella Foresta Antica vengono conservati alla sconfitta, al riavvio e quando si lascia la run. Dopo la vittoria puoi ancora raccogliere le ricompense del Guardiano: vengono depositate quando riparti o torni al villaggio. Ogni run viene conteggiata una sola volta. Monete e reliquie rimangono legate alla partita corrente.
+
+All'Altare dei Semi, al centro del villaggio, E o D-pad su apre quattro potenziamenti: Vitalità (+2 HP per livello, massimo 3), Forza (+15% danni per livello, massimo 3), Agilità (-15% ricarica di dash e radici per livello, massimo 2) e Raccolta (+25% Monete e Semi lasciati dai nemici per livello, massimo 2). I prezzi iniziali sono 8, 10, 12 e 9 Semi; aumentano con il livello e sono mostrati prima dell'acquisto. Usa 1 / 2 / 3 / 4, mouse oppure D-pad e tasto Sud. Esc, tasto Est o il pulsante Torna al villaggio chiudono la schermata.
+
+I bonus si sommano alle reliquie nella Foresta Antica e restano dopo il riavvio. Le due scene di allenamento mantengono le statistiche di base. Il villaggio mostra la riserva di Semi, le run concluse, la migliore stanza raggiunta e i Guardiani sconfitti. Progressi e potenziamenti sono salvati in `rootbound_progress.json` nella cartella dati dell'applicazione; la partita in corso non viene salvata.
 
 ## Menu principale
 
@@ -67,7 +75,7 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
 - Scelta reliquia: 1 / 2 / 3 o clic sulla carta; D-pad e A sul gamepad.
 - Mercante: E o D-pad su vicino al personaggio; 1 / 2 / 3 per gli acquisti, 4 o Esc per uscire; D-pad e A per scegliere, B per uscire sul gamepad.
-- Villaggio: dal menu principale; V o Select durante la run. E o D-pad su per Anziano e portale.
+- Villaggio: dal menu principale; V o Select durante la run. E o D-pad su per Anziano, Altare e portale.
 - Menu principale: M o Select dall’allenamento o dal villaggio.
 - Ritorno al punto iniziale: R.
 
