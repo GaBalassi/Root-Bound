@@ -99,6 +99,53 @@ namespace Rootbound.Tests
         }
 
         [Test]
+        public void WeaponUnlocksChargeOnceAndSelectedWeaponSurvivesReload()
+        {
+            Assert.AreEqual(WeaponType.LamaDiRovo, MetaProgressionService.GetSelectedWeapon());
+            Assert.IsFalse(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.MartelloDiCorteccia));
+            var data = MetaProgressionService.GetOrLoad();
+            data.seeds = 35;
+            Assert.IsFalse(MetaProgressionService.TryUnlockOrEquipWeapon((WeaponType)99));
+            Assert.AreEqual(35, data.seeds);
+            Assert.IsTrue(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.MartelloDiCorteccia));
+            Assert.AreEqual(20, data.seeds);
+            Assert.IsTrue(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.FrustaDiLiana));
+            Assert.AreEqual(0, data.seeds);
+            Assert.IsTrue(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.MartelloDiCorteccia));
+            Assert.IsTrue(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.FrustaDiLiana));
+            Assert.AreEqual(0, data.seeds);
+            MetaProgressionService.ResetCache();
+            Assert.AreEqual(WeaponType.FrustaDiLiana, MetaProgressionService.GetSelectedWeapon());
+            Assert.IsTrue(MetaProgressionService.IsWeaponUnlocked(WeaponType.MartelloDiCorteccia));
+            Assert.IsFalse(MetaProgressionService.IsWeaponUnlocked((WeaponType)99));
+            Assert.AreEqual(3, MetaProgressionService.GetOrLoad().unlockedWeapons.Count);
+        }
+
+        [Test]
+        public void OlderProgressKeepsSeedsAndUpgradesWithTheBladeAvailable()
+        {
+            File.WriteAllText(_path, "{\"seeds\":17,\"totalRuns\":4,\"strengthLevel\":2}");
+            var data = MetaProgressionService.GetOrLoad();
+            Assert.AreEqual(17, data.seeds);
+            Assert.AreEqual(4, data.totalRuns);
+            Assert.AreEqual(2, data.strengthLevel);
+            Assert.IsTrue(MetaProgressionService.IsWeaponUnlocked(WeaponType.LamaDiRovo));
+            Assert.IsFalse(MetaProgressionService.IsWeaponUnlocked(WeaponType.FrustaDiLiana));
+            Assert.AreEqual(WeaponType.LamaDiRovo, MetaProgressionService.GetSelectedWeapon());
+        }
+
+        [TestCase("null", 2)]
+        [TestCase("[1,1,99,-1]", 2)]
+        [TestCase("[1,1,99,-1]", 99)]
+        public void InvalidWeaponDataCannotSelectALockedWeapon(string unlocked, int selected)
+        {
+            File.WriteAllText(_path, "{\"unlockedWeapons\":" + unlocked + ",\"selectedWeapon\":" + selected + "}");
+            var data = MetaProgressionService.GetOrLoad();
+            CollectionAssert.AreEquivalent(unlocked == "null" ? new[] { 0 } : new[] { 0, 1 }, data.unlockedWeapons);
+            Assert.AreEqual(WeaponType.LamaDiRovo, MetaProgressionService.GetSelectedWeapon());
+        }
+
+        [Test]
         public void ProgressionUsesItsOwnDefaultFilename()
         {
             MetaProgressionService.SetSavePathOverride(null);

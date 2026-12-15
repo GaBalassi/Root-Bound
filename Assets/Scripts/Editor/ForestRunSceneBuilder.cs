@@ -40,7 +40,7 @@ namespace Rootbound.Editor
                 new Vector2(-20f, -20f), new Vector2(360f, 160f), 18);
             help.rectTransform.pivot = Vector2.one;
             help.alignment = TextAnchor.UpperRight;
-            help.text = "A / D · Spazio · Shift · Q / F\nJ: attacco · 1 / 2 / 3: arma\nE / D-pad su: interagisci\nR: nuova run · B: allenamento\nLB: arma · D-pad sinistra: esci\nV / Select: villaggio";
+            help.text = "A / D · Spazio · Shift · Q / F\nJ: attacco · 1 / 2 / 3: armi sbloccate\nE / D-pad su: interagisci\nR: nuova run · B: allenamento\nLB: arma · D-pad sinistra: esci\nV / Select: villaggio";
             help.gameObject.AddComponent<Outline>().effectColor = new Color(0.01f, 0.04f, 0.03f);
             var obj = new GameObject("ForestRun");
             var controller = obj.AddComponent<ForestRunController>();

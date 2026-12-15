@@ -30,6 +30,8 @@ namespace Rootbound.Tests
         private PlayerController2D Player => Object.FindAnyObjectByType<PlayerController2D>();
         private PrototypeRewards Wallet => Object.FindAnyObjectByType<PrototypeRewards>();
         private VillageProgressionController Upgrades => Object.FindAnyObjectByType<VillageProgressionController>();
+        private VillageWeaponController Weapons => Object.FindAnyObjectByType<VillageWeaponController>();
+        private PlayerCombat Combat => Player.GetComponent<PlayerCombat>();
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -181,6 +183,132 @@ namespace Rootbound.Tests
         }
 
         [UnityTest]
+        public IEnumerator RackRequiresNearbyInteractionAndDoesNotSpendMissingSeeds()
+        {
+            yield return Press(Key.E);
+            Assert.IsFalse(Weapons.IsOpen);
+            Assert.IsFalse(Weapons.TrySelect(WeaponType.FrustaDiLiana));
+            yield return OpenRack();
+            Assert.AreEqual(0f, Time.timeScale);
+            Assert.IsTrue(Player.IsControlLocked);
+            Assert.IsFalse(GameObject.Find("WeaponOption_2").GetComponent<Button>().interactable);
+            StringAssert.Contains("15 Semi", GameObject.Find("WeaponOption_2").GetComponentInChildren<Text>().text);
+            Assert.IsFalse(Weapons.TrySelect(WeaponType.MartelloDiCorteccia));
+            yield return Press(Key.Digit3);
+            Assert.AreEqual(0, MetaProgressionService.GetOrLoad().seeds);
+            Assert.AreEqual(WeaponType.LamaDiRovo, Combat.CurrentWeapon);
+            Vector2 point = Player.Body.position;
+            yield return Press(Key.D);
+            yield return Press(Key.M);
+            Assert.AreEqual("Village", SceneManager.GetActiveScene().name);
+            Assert.Less(Vector2.Distance(point, Player.Body.position), 0.01f);
+            yield return MovementPrototypeSceneTests.CaptureScene("weapon-rack-locked.png");
+            yield return Press(Key.Escape);
+            Assert.IsFalse(Weapons.IsOpen);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator RackUnlockAndFreeEquipPersistThroughPortalAndRestart()
+        {
+            MetaProgressionService.GetOrLoad().seeds = 35;
+            yield return OpenRack();
+            yield return Press(Key.Digit2);
+            yield return Press(Key.Digit3);
+            Assert.AreEqual(0, MetaProgressionService.GetOrLoad().seeds);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            yield return Press(Key.Digit1);
+            yield return Press(Key.Digit3);
+            Assert.AreEqual(0, MetaProgressionService.GetOrLoad().seeds);
+            yield return MovementPrototypeSceneTests.CaptureScene("weapon-rack-unlocked.png");
+            yield return Press(Key.R);
+            Assert.IsFalse(Weapons.IsOpen);
+            Assert.IsFalse(Player.IsControlLocked);
+            Assert.AreEqual(1f, Time.timeScale);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            MetaProgressionService.ResetCache();
+            yield return Load("Village");
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            var portal = Object.FindAnyObjectByType<VillageController>().Portal;
+            Place(portal.transform.position + new Vector3(-1.5f, 0.05f, 0f));
+            yield return new WaitForSeconds(0.15f);
+            yield return Press(Key.E);
+            Assert.AreEqual("ForestRun", SceneManager.GetActiveScene().name);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            yield return Press(Key.Digit2);
+            yield return Press(Key.R);
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, Combat.CurrentWeapon);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, MetaProgressionService.GetSelectedWeapon());
+        }
+
+        [UnityTest]
+        public IEnumerator MouseUnlockSharesThePermanentSeedBalanceWithTheAltar()
+        {
+            MetaProgressionService.GetOrLoad().seeds = 23;
+            yield return OpenRack();
+            yield return ClickOption(2, "WeaponOption_");
+            Assert.AreEqual(8, MetaProgressionService.GetOrLoad().seeds);
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, Combat.CurrentWeapon);
+            yield return ClickOption(4, "WeaponOption_");
+            yield return OpenAltar();
+            yield return Press(Key.Digit1);
+            Assert.AreEqual(0, MetaProgressionService.GetOrLoad().seeds);
+            Assert.AreEqual(12, Player.GetComponent<HealthComponent>().MaxHp);
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, Combat.CurrentWeapon);
+            yield return Press(Key.R);
+            yield return OpenRack();
+            Assert.IsTrue(GameObject.Find("WeaponOption_2").GetComponent<Button>().interactable);
+            Assert.IsFalse(GameObject.Find("WeaponOption_3").GetComponent<Button>().interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator GamepadUnlocksHammerAndCancelDoesNotTriggerDash()
+        {
+            MetaProgressionService.GetOrLoad().seeds = 15;
+            _gamepad = InputSystem.AddDevice<Gamepad>();
+            Place(Weapons.Rack.transform.position + new Vector3(-1.5f, 0.05f, 0f));
+            yield return new WaitForSeconds(0.15f);
+            yield return Pad(GamepadButton.DpadUp);
+            Assert.IsTrue(Weapons.IsOpen);
+            Assert.AreEqual("WeaponOption_1", EventSystem.current.currentSelectedGameObject.name);
+            yield return Pad(GamepadButton.DpadDown);
+            Assert.AreEqual("WeaponOption_2", EventSystem.current.currentSelectedGameObject.name);
+            yield return Pad(GamepadButton.South);
+            Assert.AreEqual(0, MetaProgressionService.GetOrLoad().seeds);
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, Combat.CurrentWeapon);
+            yield return Pad(GamepadButton.East);
+            Assert.IsFalse(Weapons.IsOpen);
+            Assert.IsFalse(Player.IsDashing);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [UnityTest]
+        public IEnumerator ForestOnlyCyclesUnlockedWeaponsAndTrainingStillHasAllThree()
+        {
+            yield return Load("ForestRun");
+            _gamepad = InputSystem.AddDevice<Gamepad>();
+            yield return Press(Key.Digit2);
+            yield return Press(Key.Digit3);
+            yield return Pad(GamepadButton.LeftShoulder);
+            Assert.AreEqual(WeaponType.LamaDiRovo, Combat.CurrentWeapon);
+            Assert.AreEqual(0, MetaProgressionService.GetOrLoad().seeds);
+            MetaProgressionService.GetOrLoad().seeds = 20;
+            Assert.IsTrue(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.FrustaDiLiana));
+            yield return Pad(GamepadButton.LeftShoulder);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            yield return Press(Key.Digit2);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            yield return Pad(GamepadButton.LeftShoulder);
+            Assert.AreEqual(WeaponType.LamaDiRovo, Combat.CurrentWeapon);
+            yield return Load("MovementPrototype");
+            yield return Press(Key.Digit2);
+            Assert.AreEqual(WeaponType.MartelloDiCorteccia, Combat.CurrentWeapon);
+            yield return Press(Key.Digit3);
+            Assert.AreEqual(WeaponType.FrustaDiLiana, Combat.CurrentWeapon);
+            Assert.IsFalse(MetaProgressionService.IsWeaponUnlocked(WeaponType.MartelloDiCorteccia));
+        }
+
+        [UnityTest]
         public IEnumerator VictoryBanksLateCollectedSeedsAndTheGuardianRecord()
         {
             yield return Load("ForestRun");
@@ -211,6 +339,14 @@ namespace Rootbound.Tests
             Assert.AreEqual(1, data.totalRuns);
             Assert.AreEqual(1, data.bossDefeatedCount);
             Assert.AreEqual(5, data.bestStage);
+        }
+
+        private IEnumerator OpenRack()
+        {
+            Place(Weapons.Rack.transform.position + new Vector3(-1.5f, 0.05f, 0f));
+            yield return new WaitForSeconds(0.15f);
+            yield return Press(Key.E);
+            Assert.IsTrue(Weapons.IsOpen);
         }
 
         private IEnumerator Load(string name)
@@ -252,9 +388,9 @@ namespace Rootbound.Tests
             yield return null;
         }
 
-        private IEnumerator ClickOption(int option)
+        private IEnumerator ClickOption(int option, string prefix = "UpgradeOption_")
         {
-            var rect = GameObject.Find("UpgradeOption_" + option).GetComponent<RectTransform>();
+            var rect = GameObject.Find(prefix + option).GetComponent<RectTransform>();
             Canvas.ForceUpdateCanvases();
             Vector2 point = RectTransformUtility.WorldToScreenPoint(rect.GetComponentInParent<Canvas>().worldCamera, rect.TransformPoint(rect.rect.center));
             InputSystem.QueueStateEvent(_mouse, new MouseState { position = point });

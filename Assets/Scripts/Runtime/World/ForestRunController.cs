@@ -62,7 +62,7 @@ namespace Rootbound.World
             _merchant.Station.gameObject.SetActive(false);
             player.Initialize(artLibrary);
             player.GetComponent<RootPowerController>().Initialize(player, artLibrary);
-            _combat.Initialize(player, _health, WeaponType.LamaDiRovo);
+            _combat.Initialize(player, _health, MetaProgressionService.GetSelectedWeapon());
             _health.OnDamaged += HandlePlayerDamaged;
             _health.OnDied += HandlePlayerDied;
             followCamera.SetTarget(player.transform);
@@ -128,11 +128,15 @@ namespace Rootbound.World
                 return;
             }
             if (_health.IsDead) return;
-            if (keyboard != null && keyboard.digit1Key.wasPressedThisFrame) _combat.SetWeapon(WeaponType.LamaDiRovo);
-            else if (keyboard != null && keyboard.digit2Key.wasPressedThisFrame) _combat.SetWeapon(WeaponType.MartelloDiCorteccia);
-            else if (keyboard != null && keyboard.digit3Key.wasPressedThisFrame) _combat.SetWeapon(WeaponType.FrustaDiLiana);
+            if (keyboard != null && keyboard.digit1Key.wasPressedThisFrame) TryEquipWeapon(WeaponType.LamaDiRovo);
+            else if (keyboard != null && keyboard.digit2Key.wasPressedThisFrame) TryEquipWeapon(WeaponType.MartelloDiCorteccia);
+            else if (keyboard != null && keyboard.digit3Key.wasPressedThisFrame) TryEquipWeapon(WeaponType.FrustaDiLiana);
             else if (gamepad != null && gamepad.leftShoulder.wasPressedThisFrame)
-                _combat.SetWeapon((WeaponType)(((int)_combat.CurrentWeapon + 1) % WeaponCatalog.All.Length));
+            {
+                int current = System.Array.FindIndex(WeaponCatalog.All, w => w.Type == _combat.CurrentWeapon);
+                for (int step = 1; step <= WeaponCatalog.All.Length; step++)
+                    if (TryEquipWeapon(WeaponCatalog.All[(current + step) % WeaponCatalog.All.Length].Type)) break;
+            }
 
             if (!IsRoomCleared && roomBuilder.SpawnedEnemies.All(e => e == null || e.IsDead))
             {
@@ -150,6 +154,13 @@ namespace Rootbound.World
                 prompt.text = nearest.IsUnlocked ? "[E / D-pad su] " + nearest.Spec.Label : "Sconfiggi i nemici per aprire il passaggio";
                 if (_input.InteractPressed) nearest.EnterDoor();
             }
+        }
+
+        public bool TryEquipWeapon(WeaponType weapon)
+        {
+            if (_health.IsDead || _pause.BlocksGameplayInput || !MetaProgressionService.IsWeaponUnlocked(weapon)) return false;
+            _combat.SetWeapon(weapon);
+            return true;
         }
 
         private void HandleDoorEntered(RoomExitSpec exit)

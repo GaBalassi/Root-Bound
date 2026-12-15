@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Rootbound.Combat;
 using Rootbound.Core;
 using Rootbound.Player;
+using Rootbound.Roguelite;
 using Rootbound.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -119,7 +120,9 @@ namespace Rootbound.Tests
             Assert.AreEqual(2, Wallet.Seeds);
             Assert.AreEqual(1, Relics.Inventory.Owned.Count);
             Health.SetCurrentHp(7);
-            Player.GetComponent<PlayerCombat>().SetWeapon(WeaponType.FrustaDiLiana);
+            MetaProgressionService.GetOrLoad().seeds = 20;
+            Assert.IsTrue(MetaProgressionService.TryUnlockOrEquipWeapon(WeaponType.FrustaDiLiana));
+            yield return Press(Key.Digit3);
             yield return ClearRoom();
             int coins = Wallet.Coins;
             int seeds = Wallet.Seeds;

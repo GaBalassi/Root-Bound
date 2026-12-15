@@ -3751,7 +3751,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "A / D \xB7 Spazio \xB7 Shift \xB7 Q / F\nJ: attacco \xB7 1 / 2 / 3: arma\nE / D-pad su: interagisci\nR: nuova run \xB7 B: allenamento\nLB: arma \xB7 D-pad sinistra: esci\nV / Select: villaggio"
+  m_Text: "A / D \xB7 Spazio \xB7 Shift \xB7 Q / F\nJ: attacco \xB7 1 / 2 / 3: armi sbloccate\nE / D-pad su: interagisci\nR: nuova run \xB7 B: allenamento\nLB: arma \xB7 D-pad sinistra: esci\nV / Select: villaggio"
 --- !u!222 &1788012413
 CanvasRenderer:
   m_ObjectHideFlags: 0

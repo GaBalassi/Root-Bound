@@ -94,6 +94,7 @@ namespace Rootbound.Editor
             controllerObject.AddComponent<PrototypeMenuPause>().Configure(player);
             controllerObject.AddComponent<VillageController>().Configure(art, player, camera.GetComponent<CameraFollow2D>(), elder, portal, prompt, panel, closeButton);
             VillageProgressionUiBuilder.Configure(controllerObject, art, world, canvas.transform);
+            VillageWeaponUiBuilder.Configure(controllerObject, art, world, canvas.transform, player);
             panel.SetActive(false);
             EditorSceneManager.SaveScene(scene, ScenePath);
             ForestRunSceneBuilder.RegisterScenes();

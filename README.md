@@ -48,6 +48,14 @@ All'Altare dei Semi, al centro del villaggio, E o D-pad su apre quattro potenzia
 
 I bonus si sommano alle reliquie nella Foresta Antica e restano dopo il riavvio. Le due scene di allenamento mantengono le statistiche di base. Il villaggio mostra la riserva di Semi, le run concluse, la migliore stanza raggiunta e i Guardiani sconfitti. Progressi e potenziamenti sono salvati in `rootbound_progress.json` nella cartella dati dell'applicazione; la partita in corso non viene salvata.
 
+## Rastrelliera delle Armi
+
+Nel villaggio, tra l'Altare e il portale, la rastrelliera permette di sbloccare e scegliere l'arma iniziale. La Lama di Rovo è disponibile da subito; il Martello di Corteccia costa 15 Semi Magici e la Frusta di Liana 20. Gli sblocchi sono permanenti e usano la stessa riserva dei potenziamenti. Equipaggiare un'arma già ottenuta è gratuito.
+
+Avvicinati e premi E o D-pad su. Il menu mostra prezzi, descrizioni e arma equipaggiata; usa 1 / 2 / 3, mouse oppure D-pad e tasto Sud. Esc, tasto Est o 4 chiudono la schermata. R torna all'ingresso del villaggio conservando la scelta.
+
+La prossima run parte con l'arma scelta alla rastrelliera. Nella Foresta Antica, 1 / 2 / 3 e LB alternano soltanto le armi sbloccate; il cambio durante la run non modifica la scelta iniziale salvata. R mantiene l'arma in uso. Nelle due arene di allenamento tutte e tre le armi restano disponibili per provarle. Sblocchi e scelta sono salvati insieme ai progressi in `rootbound_progress.json`.
+
 ## Menu principale
 
 Il menu iniziale permette di avviare una nuova run nella Foresta Antica, entrare nell'allenamento o nel Villaggio della Radura, consultare i comandi e uscire dal gioco. Usa il mouse oppure frecce / D-pad e Invio / tasto Sud. La schermata dei comandi comprende tastiera, mouse e gamepad; si chiude con il pulsante Chiudi, Esc o tasto Est.
@@ -68,14 +76,14 @@ Su Windows utilizzare un percorso breve, per esempio `C:\Progetti\RootBound`, pe
 - Dash: Shift o tasto destro del mouse; tasto Est sul gamepad.
 - Potere delle Radici: Q / F o tasto centrale del mouse; tasto Nord o dorsale destro sul gamepad.
 - Attacco: J / Z o clic sinistro; tasto Ovest sul gamepad. Tieni premuto per caricare; in aria, premi Giù e attacca per la picchiata.
-- Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad.
+- Armi: 1 per la Lama di Rovo, 2 per il Martello di Corteccia, 3 per la Frusta di Liana; dorsale sinistro (LB) per alternarle sul gamepad. Nella foresta sono disponibili soltanto quelle sbloccate alla rastrelliera.
 - Avversario: Tab o croce direzionale destra sul gamepad per scegliere il nemico successivo e ricominciare la prova. L'arma scelta viene mantenuta.
 - Foresta Antica: N o Start dal percorso di allenamento; E o D-pad su per le uscite. B o D-pad sinistra torna all’allenamento.
 - Arena del Guardiano / allenamento: B o croce direzionale sinistra sul gamepad.
 - Forzieri: E o croce direzionale su sul gamepad, vicino a un forziere chiuso.
 - Scelta reliquia: 1 / 2 / 3 o clic sulla carta; D-pad e A sul gamepad.
 - Mercante: E o D-pad su vicino al personaggio; 1 / 2 / 3 per gli acquisti, 4 o Esc per uscire; D-pad e A per scegliere, B per uscire sul gamepad.
-- Villaggio: dal menu principale; V o Select durante la run. E o D-pad su per Anziano, Altare e portale.
+- Villaggio: dal menu principale; V o Select durante la run. E o D-pad su per Anziano, Altare, rastrelliera e portale.
 - Menu principale: M o Select dall’allenamento o dal villaggio.
 - Ritorno al punto iniziale: R.
 

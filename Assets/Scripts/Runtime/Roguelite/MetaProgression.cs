@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using Rootbound.Combat;
+using Rootbound.Core;
 using UnityEngine;
 
 namespace Rootbound.Roguelite
@@ -19,6 +22,8 @@ namespace Rootbound.Roguelite
         public int totalRuns;
         public int bestStage;
         public int bossDefeatedCount;
+        public int selectedWeapon = (int)WeaponType.LamaDiRovo;
+        public List<int> unlockedWeapons = new List<int> { (int)WeaponType.LamaDiRovo };
         public int vitalityLevel;
         public int strengthLevel;
         public int agilityLevel;
@@ -82,6 +87,12 @@ namespace Rootbound.Roguelite
             _cached.strengthLevel = Math.Max(0, Math.Min(3, _cached.strengthLevel));
             _cached.agilityLevel = Math.Max(0, Math.Min(2, _cached.agilityLevel));
             _cached.harvestLevel = Math.Max(0, Math.Min(2, _cached.harvestLevel));
+            var weapons = new List<int> { (int)WeaponType.LamaDiRovo };
+            if (_cached.unlockedWeapons != null)
+                foreach (int weapon in _cached.unlockedWeapons)
+                    if (Enum.IsDefined(typeof(WeaponType), weapon) && !weapons.Contains(weapon)) weapons.Add(weapon);
+            _cached.unlockedWeapons = weapons;
+            if (!weapons.Contains(_cached.selectedWeapon)) _cached.selectedWeapon = (int)WeaponType.LamaDiRovo;
             return _cached;
         }
 
@@ -104,6 +115,27 @@ namespace Rootbound.Roguelite
         {
             MetaSaveData data = GetOrLoad();
             return BaseMaxHp + data.vitalityLevel * 2;
+        }
+
+        public static WeaponType GetSelectedWeapon() => (WeaponType)GetOrLoad().selectedWeapon;
+
+        public static bool IsWeaponUnlocked(WeaponType weapon) =>
+            Enum.IsDefined(typeof(WeaponType), weapon) && GetOrLoad().unlockedWeapons.Contains((int)weapon);
+
+        public static bool TryUnlockOrEquipWeapon(WeaponType weapon)
+        {
+            if (!Enum.IsDefined(typeof(WeaponType), weapon)) return false;
+            var data = GetOrLoad();
+            if (!IsWeaponUnlocked(weapon))
+            {
+                int cost = WeaponCatalog.Get(weapon).UnlockCostSeeds;
+                if (data.seeds < cost) return false;
+                data.seeds -= cost;
+                data.unlockedWeapons.Add((int)weapon);
+            }
+            data.selectedWeapon = (int)weapon;
+            Save();
+            return true;
         }
 
         public static int GetUpgradeLevel(MetaUpgradeType type)

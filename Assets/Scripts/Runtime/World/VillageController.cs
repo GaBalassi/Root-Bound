@@ -57,7 +57,7 @@ namespace Rootbound.World
             player.Initialize(artLibrary);
             player.GetComponent<RootPowerController>().Initialize(player, artLibrary);
             RefreshPermanentStats();
-            _combat.Initialize(player, _health, WeaponType.LamaDiRovo);
+            _combat.Initialize(player, _health, MetaProgressionService.GetSelectedWeapon());
             elder.Initialize("Anziano della Foresta", "[E / D-pad su] Parla con l'Anziano", OpenElderDialogue);
             portal.Initialize("Portale della Foresta Antica", "[E / D-pad su] Entra nella Foresta Antica", EnterForest);
             elder.GetComponent<SpriteSheetAnimator>().PlayLoop(artLibrary.elderNpcFrames, 4f);
@@ -75,6 +75,7 @@ namespace Rootbound.World
             if (_input.RestartPressed || player.Body.position.y < -6f)
             {
                 GetComponent<VillageProgressionController>()?.Close(false);
+                GetComponent<VillageWeaponController>()?.Close(false);
                 ResetPosition();
                 return;
             }
