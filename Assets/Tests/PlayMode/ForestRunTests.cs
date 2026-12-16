@@ -237,6 +237,109 @@ namespace Rootbound.Tests
         }
 
         [UnityTest]
+        public IEnumerator FirstLayoutsHaveSafeSpawnsRewardsAndWorkingExits() => CheckLayouts(0);
+
+        [UnityTest]
+        public IEnumerator SecondLayoutsHaveSafeSpawnsRewardsAndWorkingExits() => CheckLayouts(1);
+
+        [UnityTest]
+        public IEnumerator ThirdLayoutsHaveSafeSpawnsRewardsAndWorkingExits() => CheckLayouts(2);
+
+        private IEnumerator CheckLayouts(int variant)
+        {
+            foreach (var target in new[]
+            {
+                (stage: 1, type: RoomType.Entrance), (stage: 2, type: RoomType.Parkour),
+                (stage: 2, type: RoomType.EliteCombat), (stage: 3, type: RoomType.Merchant),
+                (stage: 3, type: RoomType.SecretRoots), (stage: 4, type: RoomType.PreBoss)
+            })
+            {
+                int seed = Enumerable.Range(1, 512).First(s => ForestRunGenerator.BuildStage(target.stage, target.type, s).VariantIndex == variant);
+                Player.Body.simulated = false;
+                Run.StartNewRun(seed);
+                yield return null;
+                while (Run.CurrentBlueprint.StageIndex < target.stage)
+                {
+                    yield return ClearRoom();
+                    var next = Run.CurrentBlueprint.StageIndex == 1
+                        ? (target.stage == 2 ? target.type : RoomType.Parkour)
+                        : (Run.CurrentBlueprint.StageIndex == 2 ? (target.stage == 3 ? target.type : RoomType.Merchant) : RoomType.PreBoss);
+                    yield return Enter(next);
+                }
+                var room = Run.CurrentBlueprint;
+                Assert.AreEqual(target.type, room.Type);
+                Assert.AreEqual(variant, room.VariantIndex);
+                Assert.AreEqual(room.Enemies.Count, Run.Rooms.SpawnedEnemies.Count);
+                Assert.AreEqual(room.RootAnchors.Count, Object.FindObjectsByType<RootAnchor>(FindObjectsSortMode.None).Length);
+                StringAssert.Contains($"Variante {variant + 1}/3", GameObject.Find("ForestStatus").GetComponent<UnityEngine.UI.Text>().text);
+                Player.Body.simulated = true;
+                yield return new WaitForSeconds(0.25f);
+                Assert.IsTrue(Player.IsGrounded, room.Title);
+                Assert.AreEqual(10, Health.CurrentHp, room.Title);
+                float startX = Player.Body.position.x;
+                float startY = Player.Body.position.y;
+                InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.D));
+                yield return new WaitForSeconds(0.15f);
+                InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Space));
+                yield return new WaitForSeconds(0.14f);
+                InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+                Assert.Greater(Player.Body.position.x, startX + 0.3f, room.Title);
+                Assert.Greater(Player.Body.position.y, startY + 0.6f, room.Title);
+                Player.Body.simulated = false;
+                yield return ClearRoom();
+                foreach (var door in Run.Rooms.SpawnedDoors)
+                {
+                    Assert.IsTrue(door.IsUnlocked);
+                    var hit = Physics2D.Raycast((Vector2)door.transform.position + Vector2.up * 0.3f, Vector2.down, 0.6f, RootboundLayers.GroundMask);
+                    Assert.IsNotNull(hit.collider, room.Title + " uscita senza terreno");
+                }
+                if (room.Type == RoomType.SecretRoots)
+                {
+                    var naturalSwitch = Object.FindAnyObjectByType<NaturalSwitch>();
+                    var bridge = naturalSwitch.transform.parent.GetComponentsInChildren<BoxCollider2D>(true)
+                        .Single(c => c.gameObject.layer == RootboundLayers.OneWayPlatform &&
+                            Vector2.Distance(c.transform.position, room.SecretBridge.Bounds.center) < 0.01f);
+                    Assert.IsFalse(bridge.gameObject.activeSelf);
+                    Place(naturalSwitch.RootPoint + Vector2.left * 1.4f - Vector2.up * 0.6f);
+                    Physics2D.SyncTransforms();
+                    yield return Press(Key.Q);
+                    Assert.IsTrue(naturalSwitch.IsActivated, room.Title);
+                    Assert.IsTrue(bridge.gameObject.activeSelf);
+                }
+                var chest = Wallet.Chests.Single();
+                Place(chest.transform.position);
+                yield return Press(Key.E);
+                Assert.IsTrue(chest.IsOpened, room.Title);
+                if (room.ChestGrantsRelic)
+                {
+                    Assert.IsTrue(Relics.IsOpen, room.Title);
+                    Relics.SelectChoice(0);
+                    yield return null;
+                    yield return null;
+                }
+                if (room.Type == RoomType.Merchant)
+                {
+                    Place(Run.Rooms.MerchantStation.transform.position);
+                    yield return Press(Key.E);
+                    Assert.IsTrue(Run.GetComponent<PrototypeMerchantController>().IsOpen, room.Title);
+                    yield return Press(Key.Escape);
+                }
+                var camera = Camera.main;
+                var follow = camera.GetComponent<Rootbound.Visuals.CameraFollow2D>();
+                float size = camera.orthographicSize;
+                follow.enabled = false;
+                camera.orthographicSize = room.Width / (2f * 1280f / 720f) + 0.8f;
+                camera.transform.position = new Vector3(room.Width * 0.5f, room.Height * 0.5f, camera.transform.position.z);
+                yield return MovementPrototypeSceneTests.CaptureScene($"forest-layout-{target.type}-{variant + 1}.png");
+                camera.orthographicSize = size;
+                follow.enabled = true;
+                follow.SnapToTarget();
+                yield return Enter(room.Exits[0].TargetType);
+                Assert.IsFalse(Health.IsDead);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator TrainingShortcutEntersForestAndBReturnsToTraining()
         {
             yield return Press(Key.B);

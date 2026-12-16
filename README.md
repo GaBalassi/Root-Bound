@@ -28,11 +28,13 @@ Nel percorso si trova anche il Mercante della Foresta, dopo il totem e prima del
 
 ## Foresta Antica
 
-Con N o Start dal percorso di allenamento si entra nella Foresta Antica. La run attraversa cinque stanze: Radura d'Ingresso, Sentiero delle Chiome oppure Tana Corrotta, Radura del Mercante oppure Fossa delle Spine, Bosco Profondo e Altare del Guardiano. I bivi offrono percorsi diversi; il seme mostrato nell'interfaccia determina le variazioni nelle posizioni dei nemici.
+Con N o Start dal percorso di allenamento si entra nella Foresta Antica. La run attraversa cinque tappe: ingresso, percorso di parkour oppure tana degli avversari élite, mercante oppure enigma delle radici, avvicinamento al boss e Altare del Guardiano. I bivi permettono di scegliere il percorso.
 
-Le uscite si aprono quando tutti i nemici della stanza sono stati sconfitti. Avvicinati a una porta e premi E o D-pad su per scegliere il percorso. La Tana Corrotta offre una reliquia aggiuntiva alla vittoria. Nella Fossa delle Spine, le radici permettono di attivare un ponte verso il forziere. Il mercante usa le monete raccolte nella run.
+Ingresso, parkour, tana élite, mercante, enigma delle radici e stanza prima del boss hanno ciascuno tre disposizioni: 18 configurazioni con piattaforme, dislivelli, spine, ancore e posizioni di avversari e ricompense diverse. Tra le varianti si trovano la Radura del Fosso, l'Ascesa a Zig-Zag, il Ponte del Mercante e il Cunicolo delle Radici. Il seme della run determina le varianti e le posizioni dei nemici; a parità di seme e percorso le stanze sono le stesse. L'interfaccia mostra nome della stanza, seme e numero della variante. L'arena del Guardiano mantiene la propria disposizione.
 
-Vita, arma, monete, Semi Magici e reliquie si conservano passando da una stanza all'altra. Raccogli le risorse prima di uscire: quelle lasciate a terra scompaiono al cambio di stanza. Sconfiggere il Guardiano completa la run. R ricomincia dalla Radura d'Ingresso con vita piena, portafoglio e reliquie azzerati, mantenendo l'arma scelta; B o D-pad sinistra torna all'allenamento. La run corrente non viene salvata su disco.
+Le uscite si aprono quando tutti i nemici della stanza sono stati sconfitti. Avvicinati a una porta e premi E o D-pad su per scegliere il percorso. Le stanze élite offrono una reliquia aggiuntiva alla vittoria. Negli enigmi delle radici, un totem attiva un ponte; la sua posizione e quella del forziere cambiano con la variante. Il mercante usa le monete raccolte nella run.
+
+Vita, arma, monete, Semi Magici e reliquie si conservano passando da una stanza all'altra. Raccogli le risorse prima di uscire: quelle lasciate a terra scompaiono al cambio di stanza. Sconfiggere il Guardiano completa la run. R ricomincia dalla stanza d'ingresso con vita piena, portafoglio e reliquie azzerati, mantenendo l'arma scelta; B o D-pad sinistra torna all'allenamento. La run corrente non viene salvata su disco.
 
 ## Villaggio della Radura
 

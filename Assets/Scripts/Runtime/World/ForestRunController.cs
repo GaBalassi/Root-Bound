@@ -215,9 +215,10 @@ namespace Rootbound.World
                 $"Nemici rimasti: {roomBuilder.SpawnedEnemies.Count(e => e != null && !e.IsDead)}";
             string boss = roomBuilder.SpawnedBoss != null && !roomBuilder.SpawnedBoss.IsDead ?
                 $"\nGuardiano: {roomBuilder.SpawnedBoss.HealthComp.CurrentHp} / {roomBuilder.SpawnedBoss.HealthComp.MaxHp} HP · fase {(roomBuilder.SpawnedBoss.IsPhaseTwo ? 2 : 1)}" : string.Empty;
+            string layout = CurrentBlueprint.Type == RoomType.Boss ? string.Empty : $" · Variante {CurrentBlueprint.VariantIndex + 1}/3";
             status.text = $"FORESTA ANTICA — {CurrentBlueprint.Title} ({CurrentBlueprint.StageIndex}/5)\n" +
                 $"Vita: {_health.CurrentHp} / {_health.MaxHp} · {WeaponCatalog.Get(_combat.CurrentWeapon).DisplayName}\n" +
-                objective + boss + $"\nSeme: {Seed}";
+                objective + boss + $"\nSeme: {Seed}" + layout;
         }
 
         private void RecordCurrentRun()
