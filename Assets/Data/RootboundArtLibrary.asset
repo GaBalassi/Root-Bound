@@ -67,6 +67,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 757a68066641ce84f80c0db51cd98686, type: 3}
   - {fileID: 21300000, guid: c4ce109da7285664fa75e1ca2865df71, type: 3}
   plantSpit: {fileID: 21300000, guid: 7b41cbefa0b1e714da3b7e7a882195dd, type: 3}
+  toadFrames:
+  - {fileID: 21300000, guid: 9d9fd320221d5b649bc8f2d02e61a847, type: 3}
+  - {fileID: 21300000, guid: 51b97e190b5d7b241826826234ac4091, type: 3}
+  - {fileID: 21300000, guid: 78638e1fc4831dc40bdd065e7728c799, type: 3}
+  - {fileID: 21300000, guid: c1ef5ff3d546b98488be6b8a23233fa9, type: 3}
+  toadTelegraph: {fileID: 21300000, guid: 69e0d3495de22eb499f00d2d016aa4a5, type: 3}
   bossIdle:
   - {fileID: 21300000, guid: 70928943390ba9548879bd4d8c5d0ba0, type: 3}
   - {fileID: 21300000, guid: 2696aade3c095b146890651cba642d97, type: 3}

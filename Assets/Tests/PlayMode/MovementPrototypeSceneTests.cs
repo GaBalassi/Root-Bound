@@ -133,6 +133,8 @@ namespace Rootbound.Tests
             Assert.IsInstanceOf<CarnivorousPlantEnemy>(controller.TrainingEnemy);
             Assert.AreEqual(36, controller.TrainingEnemy.HealthComp.CurrentHp);
             yield return ChangeOpponent();
+            Assert.IsInstanceOf<SwampToadEnemy>(controller.TrainingEnemy);
+            yield return ChangeOpponent();
             Assert.IsInstanceOf<MossSlimeEnemy>(controller.TrainingEnemy);
         }
 
@@ -224,6 +226,49 @@ namespace Rootbound.Tests
             Assert.IsTrue(stray == null);
             Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
             Assert.AreEqual(10, health.CurrentHp);
+        }
+
+        [UnityTest]
+        public IEnumerator ToadSpitsTwoSporesAtDistantTargetsAndRestartClearsThem()
+        {
+            for (int i = 0; i < 3; i++) yield return ChangeOpponent();
+            var controller = Object.FindAnyObjectByType<MovementPrototypeController>();
+            Assert.IsInstanceOf<SwampToadEnemy>(controller.TrainingEnemy);
+            Assert.AreEqual(42, controller.TrainingEnemy.HealthComp.MaxHp);
+            Assert.IsNotNull(controller.TrainingEnemy.GetComponent<SpriteRenderer>().sprite);
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            player.Body.position = new Vector2(32.5f, 4.03f);
+            player.Body.constraints = RigidbodyConstraints2D.FreezeAll;
+            float deadline = Time.time + 3f;
+            while (Object.FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None).Length < 2 && Time.time < deadline)
+                yield return null;
+            Assert.AreEqual(2, Object.FindObjectsByType<EnemyProjectile>(FindObjectsSortMode.None).Length);
+            yield return CaptureScene("toad-spores.png");
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return null;
+            Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
+            Assert.IsInstanceOf<SwampToadEnemy>(controller.TrainingEnemy);
+        }
+
+        [UnityTest]
+        public IEnumerator RootsStopTheToadBeforeItCanLeap()
+        {
+            for (int i = 0; i < 3; i++) yield return ChangeOpponent();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            var body = enemy.GetComponent<Rigidbody2D>();
+            body.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            player.Body.position = new Vector2(36f, 4.03f);
+            player.Body.constraints = RigidbodyConstraints2D.FreezeAll;
+            enemy.ApplyRootBind(2f);
+            yield return new WaitForSeconds(1.7f);
+            Assert.Less(Mathf.Abs(body.linearVelocity.y), 0.1f);
+            float deadline = Time.time + 3f;
+            while (body.linearVelocity.y < 3f && Time.time < deadline) yield return null;
+            Assert.Greater(body.linearVelocity.y, 3f);
+            Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
         }
 
         private IEnumerator ChangeOpponent()

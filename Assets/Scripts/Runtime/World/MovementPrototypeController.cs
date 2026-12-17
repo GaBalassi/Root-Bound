@@ -32,6 +32,7 @@ namespace Rootbound.World
         {
             1 => "Lupo Corrotto",
             2 => "Pianta Carnivora",
+            3 => "Rospo della Palude",
             _ => "Slime di Muschio"
         };
 
@@ -103,7 +104,7 @@ namespace Rootbound.World
             if ((keyboard != null && keyboard.tabKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame))
             {
-                _opponentIndex = (_opponentIndex + 1) % 3;
+                _opponentIndex = (_opponentIndex + 1) % 4;
                 ResetPlayer();
                 return;
             }
@@ -158,6 +159,10 @@ namespace Rootbound.World
                 case 2:
                     _trainingEnemy = enemy.AddComponent<CarnivorousPlantEnemy>();
                     health = 36;
+                    break;
+                case 3:
+                    _trainingEnemy = enemy.AddComponent<SwampToadEnemy>();
+                    health = 42;
                     break;
                 default:
                     _trainingEnemy = enemy.AddComponent<MossSlimeEnemy>();

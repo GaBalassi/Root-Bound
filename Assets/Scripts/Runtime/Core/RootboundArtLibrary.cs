@@ -29,6 +29,8 @@ namespace Rootbound.Core
         public Sprite wolfTelegraph;
         public Sprite[] plantFrames;
         public Sprite plantSpit;
+        public Sprite[] toadFrames;
+        public Sprite toadTelegraph;
 
         [Header("Boss - Guardiano delle Radici")]
         public Sprite[] bossIdle;

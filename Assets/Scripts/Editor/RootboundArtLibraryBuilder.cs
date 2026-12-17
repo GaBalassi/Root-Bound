@@ -70,6 +70,9 @@ namespace Rootbound.Editor
             lib.plantFrames = LoadFrames("Enemies/plant", 4);
             lib.plantSpit = LoadSprite("Enemies/plant_spit.png");
 
+            lib.toadFrames = LoadFrames("Enemies/toad", 4);
+            lib.toadTelegraph = LoadSprite("Enemies/toad_telegraph.png");
+
             // Boss
             lib.bossIdle = LoadFrames("Boss/root_guardian_idle", 4);
             lib.bossSlam = LoadSprite("Boss/root_guardian_slam.png");
