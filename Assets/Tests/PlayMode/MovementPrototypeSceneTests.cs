@@ -135,6 +135,8 @@ namespace Rootbound.Tests
             yield return ChangeOpponent();
             Assert.IsInstanceOf<SwampToadEnemy>(controller.TrainingEnemy);
             yield return ChangeOpponent();
+            Assert.IsInstanceOf<BlightMothEnemy>(controller.TrainingEnemy);
+            yield return ChangeOpponent();
             Assert.IsInstanceOf<MossSlimeEnemy>(controller.TrainingEnemy);
         }
 
@@ -269,6 +271,52 @@ namespace Rootbound.Tests
             while (body.linearVelocity.y < 3f && Time.time < deadline) yield return null;
             Assert.Greater(body.linearVelocity.y, 3f);
             Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
+        }
+
+        [UnityTest]
+        public IEnumerator MothFliesAboveThePlayerAndFiresSpores()
+        {
+            for (int i = 0; i < 4; i++) yield return ChangeOpponent();
+            var enemy = Object.FindAnyObjectByType<MovementPrototypeController>().TrainingEnemy;
+            Assert.IsInstanceOf<BlightMothEnemy>(enemy);
+            Assert.IsNotNull(enemy.GetComponent<SpriteRenderer>().sprite);
+            Assert.AreEqual(0f, enemy.GetComponent<Rigidbody2D>().gravityScale);
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            player.Body.position = new Vector2(39f, 4.03f);
+            player.Body.constraints = RigidbodyConstraints2D.FreezeAll;
+            float deadline = Time.time + 3f;
+            while (Object.FindAnyObjectByType<EnemyProjectile>() == null && Time.time < deadline) yield return null;
+            Assert.IsNotNull(Object.FindAnyObjectByType<EnemyProjectile>());
+            Assert.Greater(enemy.transform.position.y, player.transform.position.y + 1.5f);
+            yield return CaptureScene("moth-prototype.png");
+            while (player.GetComponent<HealthComponent>().CurrentHp == 10 && Time.time < deadline) yield return null;
+            Assert.Less(player.GetComponent<HealthComponent>().CurrentHp, 10);
+        }
+
+        [UnityTest]
+        public IEnumerator RootsStopTheMothAndRestartRestoresTheSameOpponent()
+        {
+            for (int i = 0; i < 4; i++) yield return ChangeOpponent();
+            var controller = Object.FindAnyObjectByType<MovementPrototypeController>();
+            var enemy = controller.TrainingEnemy;
+            var player = Object.FindAnyObjectByType<PlayerController2D>();
+            player.Body.position = new Vector2(39f, 4.03f);
+            player.Body.constraints = RigidbodyConstraints2D.FreezeAll;
+            enemy.ApplyRootBind(2f);
+            Vector2 point = enemy.transform.position;
+            yield return new WaitForSeconds(1.7f);
+            Assert.Less(Vector2.Distance(point, enemy.transform.position), 0.05f);
+            Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
+            float deadline = Time.time + 4f;
+            while (Object.FindAnyObjectByType<EnemyProjectile>() == null && Time.time < deadline) yield return null;
+            Assert.IsNotNull(Object.FindAnyObjectByType<EnemyProjectile>());
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.R));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            yield return null;
+            Assert.IsNull(Object.FindAnyObjectByType<EnemyProjectile>());
+            Assert.IsInstanceOf<BlightMothEnemy>(controller.TrainingEnemy);
+            Assert.AreEqual(32, controller.TrainingEnemy.HealthComp.CurrentHp);
         }
 
         private IEnumerator ChangeOpponent()

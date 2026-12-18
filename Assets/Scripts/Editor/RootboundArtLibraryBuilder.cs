@@ -73,6 +73,8 @@ namespace Rootbound.Editor
             lib.toadFrames = LoadFrames("Enemies/toad", 4);
             lib.toadTelegraph = LoadSprite("Enemies/toad_telegraph.png");
 
+            lib.mothFrames = LoadFrames("Enemies/moth", 4);
+
             // Boss
             lib.bossIdle = LoadFrames("Boss/root_guardian_idle", 4);
             lib.bossSlam = LoadSprite("Boss/root_guardian_slam.png");

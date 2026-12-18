@@ -33,6 +33,7 @@ namespace Rootbound.World
             1 => "Lupo Corrotto",
             2 => "Pianta Carnivora",
             3 => "Rospo della Palude",
+            4 => "Falena della Piaga",
             _ => "Slime di Muschio"
         };
 
@@ -104,7 +105,7 @@ namespace Rootbound.World
             if ((keyboard != null && keyboard.tabKey.wasPressedThisFrame) ||
                 (Gamepad.current != null && Gamepad.current.dpad.right.wasPressedThisFrame))
             {
-                _opponentIndex = (_opponentIndex + 1) % 4;
+                _opponentIndex = (_opponentIndex + 1) % 5;
                 ResetPlayer();
                 return;
             }
@@ -148,7 +149,7 @@ namespace Rootbound.World
             }
             _enemyDefeated = false;
             var enemy = new GameObject("TrainingOpponent");
-            enemy.transform.position = new Vector3(40.5f, _opponentIndex == 2 ? 4f : 4.1f, 0f);
+            enemy.transform.position = new Vector3(40.5f, _opponentIndex == 4 ? 8f : (_opponentIndex == 2 ? 4f : 4.1f), 0f);
             int health;
             switch (_opponentIndex)
             {
@@ -163,6 +164,10 @@ namespace Rootbound.World
                 case 3:
                     _trainingEnemy = enemy.AddComponent<SwampToadEnemy>();
                     health = 42;
+                    break;
+                case 4:
+                    _trainingEnemy = enemy.AddComponent<BlightMothEnemy>();
+                    health = 32;
                     break;
                 default:
                     _trainingEnemy = enemy.AddComponent<MossSlimeEnemy>();
